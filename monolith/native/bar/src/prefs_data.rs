@@ -449,6 +449,7 @@ pub static INDEX: &[(&str, &str, &str)] = &[
     ("Input", "Num Lock on at login", ""),
     ("Input", "Mouse speed", "0 is normal; down to −1 slower, up to 1 faster"),
     ("Input", "No acceleration", "The pointer moves exactly as far as the mouse (good for games)"),
+    ("Input", "No acceleration (touchpad)", "The pointer moves exactly as far as the touchpad (no pointer acceleration)"),
     ("Input", "Mouse scroll speed", "How far one notch of the wheel scrolls, everywhere (apps and Monolith). 1× is normal"),
     ("Input", "Natural scrolling (mouse)", ""),
     ("Input", "Mouse buttons as shortcuts", "The buttons at your mouse's side open an app, close a window or do any other shortcut"),

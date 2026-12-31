@@ -350,6 +350,7 @@ pub static CUSTOM: &[Row] = &[
     Row { page: "Input", key: "niri-flag:input/touchpad|natural-scroll", def: Lit::B(false), icon: "swap_vert", title: "Natural scrolling (touchpad)", desc: "", ctl: Ctl::Toggle, show: Show::Niri },
     Row { page: "Input", key: "niri-flag:input/touchpad|dwt", def: Lit::B(false), icon: "keyboard_hide", title: "Off while typing", desc: "", ctl: Ctl::Toggle, show: Show::Niri },
     Row { page: "Input", key: "niri:input/touchpad|accel-speed", def: Lit::N(0.0), icon: "speed", title: "Touchpad speed", desc: "", ctl: Ctl::Number { from: -1.0, to: 1.0, step: 0.05, scale: 1.0, unit: "", zero: "" }, show: Show::Niri },
+    Row { page: "Input", key: "niri-flat:input/touchpad", def: Lit::B(false), icon: "trending_flat", title: "No acceleration (touchpad)", desc: "The pointer moves exactly as far as the touchpad (no pointer acceleration)", ctl: Ctl::Toggle, show: Show::Niri },
     Row { page: "Animations", key: "theme.smoothSailing", def: Lit::B(false), icon: "sailing", title: "Smooth sailing", desc: "When you log in, the bar glides in from its edge, the desktop's widgets rise in one after another and the dock comes up last (once per login; restarting the shell doesn't play it again)", ctl: Ctl::Toggle, show: Show::Not("theme.animations", Lit::B(true), Lit::B(false)) },
     Row { page: "Animations", key: "theme.goodbyeStyle", def: Lit::S("glow"), icon: "power_settings_new", title: "Goodbye", desc: "What plays when you shut down, restart, log out or go to sleep", ctl: Ctl::Choice(&[(Lit::S("glow"), "Glow"), (Lit::S("quiet"), "Quiet"), (Lit::S("tv"), "Old TV"), (Lit::S("iris"), "Iris"), (Lit::S("blinds"), "Blinds"), (Lit::S("pixels"), "Pixels")]), show: Show::Always },
     Row { page: "Animations", key: "theme.goodbyeInk", def: Lit::S(""), icon: "format_color_text", title: "Goodbye's words", desc: "Their colour: the style's own (white, TV's green), white, your accent or a colour of yours", ctl: Ctl::Choice(&[(Lit::S(""), "The style's"), (Lit::S("white"), "White"), (Lit::S("accent"), "Accent"), (Lit::S("own"), "Your colour")]), show: Show::Always },
@@ -1981,7 +1982,7 @@ pub(crate) fn niri_specs(rows: &[&Row]) -> Vec<String> {
 }
 
 /// Settings → Input rows Bedrock takes (input.toml beside its config.toml)
-const BEDROCK_INPUT: &[&str] = &["niri:input/mouse|accel-speed", "niri-flat:input/mouse", "niri:input/touchpad|accel-speed",
+const BEDROCK_INPUT: &[&str] = &["niri:input/mouse|accel-speed", "niri-flat:input/mouse", "niri:input/touchpad|accel-speed", "niri-flat:input/touchpad",
     "niri-flag:input/mouse|natural-scroll", "niri-flag:input/touchpad|tap", "niri-flag:input/touchpad|natural-scroll", "niri-flag:input/touchpad|dwt"];
 /// a switch of theirs: (the device, its name in input.toml, what it is when nothing says)
 fn bedrock_flag(spec: &str) -> Option<(&'static str, &'static str, bool)> {
@@ -2252,6 +2253,7 @@ pub fn niri_read(specs: &[String]) -> serde_json::Map<String, Value> {
                 "input/touchpad|accel-speed" => bedrock_pointer(&inp, "touchpad")["speed"].as_f64().map_or(Value::Null, |n| Value::String(format!("{n}"))),
                 // (a mouse is flat on Bedrock unless set otherwise)
                 "input/mouse|accel-profile" => if bedrock_pointer(&inp, "mouse")["accel_profile"].as_str() == Some("adaptive") { Value::Null } else { Value::String("\"flat\"".into()) },
+                "input/touchpad|accel-profile" => if bedrock_pointer(&inp, "touchpad")["accel_profile"].as_str() == Some("flat") { Value::String("\"flat\"".into()) } else { Value::Null },
                 x if bedrock_flag(x).is_some() => match bedrock_flag(x) { Some((dev, k, unset)) if bedrock_pointer(&inp, dev)[k].as_bool().unwrap_or(unset) => Value::Bool(true), _ => Value::Null },
                 x => match crate::winlook::bedrock_spec(x) { Some(v) => v, None => continue },
             };
@@ -2289,6 +2291,7 @@ pub fn niri_write(key: &str, val: &Value) -> bool {
             "niri:input/mouse|accel-speed" => inp["mouse"]["speed"] = Value::from((val.as_f64().unwrap_or(0.0).clamp(-1.0, 1.0) * 100.0).round() / 100.0),
             "niri:input/touchpad|accel-speed" => inp["touchpad"]["speed"] = Value::from((val.as_f64().unwrap_or(0.0).clamp(-1.0, 1.0) * 100.0).round() / 100.0),
             "niri-flat:input/mouse" => inp["mouse"]["accel_profile"] = Value::from(if val.as_bool() == Some(true) { "flat" } else { "adaptive" }),
+            "niri-flat:input/touchpad" => inp["touchpad"]["accel_profile"] = Value::from(if val.as_bool() == Some(true) { "flat" } else { "adaptive" }),
             // (Settings → Input's keyboard languages and switch keys (#13: these weren't kept on Bedrock))
             "niri-str:input/keyboard/xkb|layout" => inp["keyboard"]["layout"] = Value::from(val.as_str().unwrap_or("").trim()),
             "niri-opts:input/keyboard/xkb|options" => inp["keyboard"]["options"] = Value::from(val.as_str().unwrap_or("").trim()),
@@ -6078,7 +6081,7 @@ fn drift_has(key: &str) -> bool {
     if key.starts_with("anim:") || matches!(key, "border:active:mode" | "border:inactive:mode" | "border:active:angle" | "border:inactive:angle" | "alttab.theme") { return false; }
     if !is_niri_key(key) { return true; }
     let spec = key.split_once(':').map_or("", |x| x.1);
-    drift_opt(spec).is_some() || spec.starts_with("output \"") || matches!(key, "niri:layout|gaps" | "niri-flat:input/mouse" | "niri-off:animations" | "niri-onoff:layout/border" | "niri-shotdir")
+    drift_opt(spec).is_some() || spec.starts_with("output \"") || matches!(key, "niri:layout|gaps" | "niri-flat:input/mouse" | "niri-flat:input/touchpad" | "niri-off:animations" | "niri-onoff:layout/border" | "niri-shotdir")
 }
 
 fn drift_script(args: &[&str]) -> Option<String> { hypr_script("drift_conf.py", args) }
@@ -6103,6 +6106,7 @@ fn drift_read(specs: &[String]) -> serde_json::Map<String, Value> {
             "layout/border|on" => if width > 0.0 { Value::Bool(true) } else { Value::Null },
             "animations|off" => if conf["effects.animation_speed"].as_f64().is_some_and(|x| x >= 0.999) { Value::Bool(true) } else { Value::Null },
             "input/mouse|accel-profile" => if conf["input.mouse.accel_profile"].as_str() == Some("flat") { Value::String("\"flat\"".into()) } else { Value::Null },
+            "input/touchpad|accel-profile" => if conf["input.touchpad.accel_profile"].as_str() == Some("flat") { Value::String("\"flat\"".into()) } else { Value::Null },
             s if s.starts_with("output \"") => {
                 let (name, what) = s[8..].split_once("\"|").unwrap_or(("", ""));
                 if what == "off" && outs[name].is_object() && !outs[name]["logical"].is_object() { Value::Bool(true) } else { Value::Null }
@@ -6126,6 +6130,7 @@ fn drift_write(key: &str, val: &Value) -> bool {
         // (niri's gaps are between windows and round the edge alike: DriftWM's two)
         "niri:layout|gaps" => { let n = Value::from(val.as_f64().unwrap_or(16.0).round()); return drift_set(&[("snap.gap", n.clone()), ("snap.outer_gap", n)]); }
         "niri-flat:input/mouse" => return drift_set(&[("input.mouse.accel_profile", Value::from(if on { "flat" } else { "adaptive" }))]),
+        "niri-flat:input/touchpad" => return drift_set(&[("input.touchpad.accel_profile", Value::from(if on { "flat" } else { "adaptive" }))]),
         // (off: every window animation at once, DriftWM's speed 1; on: its own, 0.5)
         "niri-off:animations" => return drift_set(&[("effects.animation_speed", Value::from(if on { 0.5 } else { 1.0 }))]),
         "niri-onoff:layout/border" => return drift_set(&[("decorations.border_width", Value::from(if on { 2 } else { 0 }))]),
