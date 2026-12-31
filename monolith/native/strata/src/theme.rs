@@ -361,13 +361,22 @@ fn monolith_from(data: &serde_json::Value, conf: &serde_json::Value) -> Option<T
     // colour, lifted a little toward the text as frost is: the film alone left the side bar clear
     // and its words unreadable)
     let liquid = style["liquid"].as_bool() == Some(true);
-    let kind = if liquid { crate::glass::kind() } else { crate::glass::Kind::None };
+    let blur = th["blur"].as_bool() == Some(true);
+    let clear = th["transparency"].as_bool() != Some(false);
+    let kind = if liquid {
+        crate::glass::kind()
+    } else if blur && clear && crate::glass::kind() == crate::glass::Kind::Blur {
+        crate::glass::Kind::Blur
+    } else {
+        crate::glass::Kind::None
+    };
     let frosted = mix(t.panel, t.text, if t.dark { 0.06 } else { 0.04 });
     let (fill, see) = match kind {
         // (a little thicker where words lie straight on it, the side bar: more on a light theme,
         // whose dark words sink into a dark picture)
         crate::glass::Kind::Real => (t.panel, see.max(if t.dark { 0.14 } else { 0.36 })),
-        crate::glass::Kind::Blur => (t.panel, (glass_see(th) - 0.35).clamp(0.4, 0.8)),
+        crate::glass::Kind::Blur if liquid => (t.panel, (glass_see(th) - 0.35).clamp(0.4, 0.8)),
+        crate::glass::Kind::Blur => (t.panel, see), // non-liquid blur: respect shell panel opacity
         crate::glass::Kind::None if liquid => (frosted, glass_see(th)),
         crate::glass::Kind::None => (t.panel, see),
     };
