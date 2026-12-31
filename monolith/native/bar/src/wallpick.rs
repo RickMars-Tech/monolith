@@ -2464,7 +2464,7 @@ fn tune_rows(p: &mut Painter, pm: &mut PixmapMut, t: &Tones, st: &mut State, cx:
     let max = crate::wall::own_fps(&path);
     let maxf = max.unwrap_or(60.0).max(1.0);
     // (a slider: its label and value over it, the track; the value from where it's pressed, in main)
-    let mut slider = |p: &mut Painter, pm: &mut PixmapMut, y: &mut f32, label: &str, value: String, mine: bool, frac: f32, kind: Tune, hits: &mut Vec<(f32, f32, f32, f32, Hit)>| {
+    let slider = |p: &mut Painter, pm: &mut PixmapMut, y: &mut f32, label: &str, value: String, mine: bool, frac: f32, kind: Tune, hits: &mut Vec<(f32, f32, f32, f32, Hit)>| {
         p.text_k(pm, label, lx * s, *y * s, 12.0 * s, t.text, 5);
         let vw = p.width_k(&value, 11.0 * s, 5) / s;
         p.text_k(pm, &value, (lx + iw - vw) * s, *y * s, 11.0 * s, if mine { t.accent } else { t.sub }, 5);

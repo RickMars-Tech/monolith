@@ -651,7 +651,7 @@ fn run1<const DIM: bool, const OVER: bool>(out: &mut [u8], src: &[u8], pw: usize
 /// eight, are the caller's). Turned and scaled cards were most of a picture of the picker
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
-unsafe fn run8<const DIM: bool, const OVER: bool>(out: &mut [u8], src: &[u8], pw: usize, (sx, sy): (i32, i32), (su, sv): (i32, i32), dim: u32, op: u32) -> usize {
+unsafe fn run8<const DIM: bool, const OVER: bool>(out: &mut [u8], src: &[u8], pw: usize, (sx, sy): (i32, i32), (su, sv): (i32, i32), dim: u32, op: u32) -> usize { unsafe {
     use std::arch::x86_64::*;
     let n = out.len() / 32;
     let lo = _mm256_set1_epi32(0x00ff_00ff);
@@ -688,7 +688,7 @@ unsafe fn run8<const DIM: bool, const OVER: bool>(out: &mut [u8], src: &[u8], pw
         x = _mm256_add_epi32(x, dx); y = _mm256_add_epi32(y, dy);
     }
     n * 8
-}
+}}
 
 /// a run of a picture that's upright and at its own size, `kx` 256ths of a pixel along: only its
 /// neighbour on the row to look at (a row of these is what the compiler does several pixels of at once)

@@ -11473,7 +11473,7 @@ impl App {
     /// how far the notifications can scroll in the window open (the bell's list or the side panel's)
     fn notes_max_scroll(&mut self) -> f32 {
         let hs = self.history.clone();
-        match self.notelist.as_ref().filter(|n| n.side).map(|n| sidepanel::list_box(!self.media.title.is_empty()).map_or(0.0, |b| b.1)) {
+        match self.notelist.as_ref().filter(|n| n.side).map(|_n| sidepanel::list_box(!self.media.title.is_empty()).map_or(0.0, |b| b.1)) {
             Some(lh) => notelist::max_scroll_in(&mut self.painter, &hs, lh),
             None => notelist::max_scroll(&mut self.painter, &hs),
         }
@@ -12148,7 +12148,7 @@ impl App {
                     for sf in &we.surfs { sf.layer.set_layer(Layer::Bottom); sf.layer.set_keyboard_interactivity(KeyboardInteractivity::None); sf.layer.commit(); }
                 }
                 std::thread::spawn(move || {
-                    let home = std::env::var("HOME").unwrap_or_default();
+                    let _home = std::env::var("HOME").unwrap_or_default();
                     let o = std::process::Command::new("zenity").args(["--file-selection", "--title=Choose a picture for the widget", &format!("--filename={}/", deskicons::user_dir("PICTURES", "Pictures").display()), "--file-filter=Pictures | *.png *.jpg *.jpeg *.webp *.gif *.bmp *.PNG *.JPG *.JPEG"]).output();
                     let f = match o { Ok(o) => String::from_utf8_lossy(&o.stdout).trim().to_string(), Err(_) => { crate::reap::bg(std::process::Command::new("notify-send").args(["-a", "Monolith", "Couldn't open the file dialog", "Install zenity, or type the picture's path in the widget's settings"]).spawn()); String::new() } };
                     widedit::PICKED.lock().unwrap_or_else(|e| e.into_inner()).push((item, key, f));
@@ -16050,7 +16050,7 @@ impl App {
                 }
                 if key == "avatar:pick" {
                     std::thread::spawn(|| {
-                        let home = std::env::var("HOME").unwrap_or_default();
+                        let _home = std::env::var("HOME").unwrap_or_default();
                         let Ok(o) = std::process::Command::new("zenity").args(["--file-selection", "--title=Choose your picture", &format!("--filename={}/", deskicons::user_dir("PICTURES", "Pictures").display()), "--file-filter=Pictures | *.png *.jpg *.jpeg *.webp *.gif *.bmp *.svg"]).output() else {
                             crate::reap::bg(std::process::Command::new("notify-send").args(["-a", "Monolith", "Couldn't open the file dialog", "Install zenity, or type the picture's path in the box"]).spawn());
                             return;
@@ -16258,7 +16258,7 @@ impl App {
                     "login.clearpicture" => { self.settings_do(prefs::Do::Unset("login.picture")); self.settings_do(prefs::Do::Write("login.background", "wallpaper".into())); return; }
                     "login.pickpicture" => {
                         std::thread::spawn(|| {
-                            let home = std::env::var("HOME").unwrap_or_default();
+                            let _home = std::env::var("HOME").unwrap_or_default();
                             let Ok(o) = std::process::Command::new("zenity").args(["--file-selection", "--title=A picture for the login screen", &format!("--filename={}/", deskicons::user_dir("PICTURES", "Pictures").display()), "--file-filter=Pictures | *.png *.jpg *.jpeg *.webp *.bmp *.PNG *.JPG *.JPEG *.WEBP"]).output() else {
                                 crate::reap::bg(std::process::Command::new("notify-send").args(["-a", "Monolith", "Login screen", "That needs zenity (a file dialog)"]).spawn());
                                 return;
@@ -16270,7 +16270,7 @@ impl App {
                     "widgets.pickimage" => {
                         // (a picture chosen in the file dialog, on a thread: the page shows it once it's set)
                         std::thread::spawn(|| {
-                            let home = std::env::var("HOME").unwrap_or_default();
+                            let _home = std::env::var("HOME").unwrap_or_default();
                             let Ok(o) = std::process::Command::new("zenity").args(["--file-selection", "--title=Choose a picture for the picture widget", &format!("--filename={}/", deskicons::user_dir("PICTURES", "Pictures").display()), "--file-filter=Pictures | *.png *.jpg *.jpeg *.webp *.gif *.bmp *.PNG *.JPG *.JPEG"]).output() else { return };
                             let f = String::from_utf8_lossy(&o.stdout).trim().to_string();
                             if !f.is_empty() { settings::write("widgets.imagePath", f.into()); pages::redraw(); }
@@ -16416,7 +16416,7 @@ impl App {
                     "appicon.picture" => {
                         let Some(id) = appicons::chosen() else { return };
                         std::thread::spawn(move || {
-                            let home = std::env::var("HOME").unwrap_or_default();
+                            let _home = std::env::var("HOME").unwrap_or_default();
                             let say = |a: &str, b: &str| crate::reap::bg(std::process::Command::new("notify-send").args(["-a", "Monolith", a, b]).spawn());
                             let Ok(o) = std::process::Command::new("zenity").args(["--file-selection", &format!("--title={}", i18n::tr("A picture for this app's icon")), &format!("--filename={}/", deskicons::user_dir("PICTURES", "Pictures").display()), "--file-filter=Pictures | *.svg *.SVG *.png *.PNG *.jpg *.JPG *.jpeg *.JPEG *.webp *.WEBP *.bmp *.BMP *.gif *.GIF"]).output() else {
                                 say(i18n::tr("Couldn't open the file dialog"), i18n::tr("That needs zenity (a file dialog)"));
@@ -18297,7 +18297,7 @@ impl App {
                 let aim = wallpick::AIM.lock().map(|a| a.clone()).unwrap_or_default();
                 self.close_picker();
                 let d = format!("{}/Live", wallpick::dir().to_string_lossy());
-                let home = std::env::var("HOME").unwrap_or_default();
+                let _home = std::env::var("HOME").unwrap_or_default();
                 std::thread::spawn(move || {
                     let exts = ["mp4", "webm", "mkv", "mov", "m4v", "avi", "gif"];
                     let f = match wallpick::ask_file("Add a live wallpaper", "Videos and GIFs", &exts, &deskicons::user_dir("VIDEOS", "Videos").to_string_lossy()) {
@@ -20949,7 +20949,7 @@ impl App {
                 let travel = 36.0;
                 let shift = |cb: (f32, f32, f32, f32), d: f32| if vertical { (cb.0, cb.1 + d, cb.2, cb.3) } else { (cb.0 + d, cb.1, cb.2, cb.3) };
                 let d = quicktools::Data { timer: self.timer, notes: &self.quick_notes, stats: &self.stats };
-                let mut draw_tool = |painter: &mut draw::Painter, pm: &mut tiny_skia::PixmapMut, t: &str, cb: (f32, f32, f32, f32), alpha: f32, hover: Option<&quicktools::Hit>| -> Vec<(f32, f32, f32, f32, quicktools::Hit)> {
+                let draw_tool = |painter: &mut draw::Painter, pm: &mut tiny_skia::PixmapMut, t: &str, cb: (f32, f32, f32, f32), alpha: f32, hover: Option<&quicktools::Hit>| -> Vec<(f32, f32, f32, f32, quicktools::Hit)> {
                     if ["calc", "convert", "notes", "timer", "usage", "draw"].contains(&t) {
                         quicktools::paint(painter, pm, sc as f32, t, (cb.0 + 4.0, cb.1 + 4.0, cb.2 - 8.0, cb.3 - 8.0), &self.quick_tools, &d, hover, alpha)
                     } else { quick::paint_placeholder(painter, pm, sc as f32, cb, t, alpha); Vec::new() }
@@ -26167,7 +26167,7 @@ impl App {
             Some(())
         })();
         // (its size changed under it: the recipe is no good, drawn whole)
-        if qh_ok.is_some() { self.carry = Some((which, at0, rec)); self.carry_stale = true; true } else { false }
+        if qh_ok.is_some() { self.carry = Some((which, at0, rec)); self.carry_stale = true; true } else { self.carry_tried = Some(Instant::now()); false }
     }
 
     /// one frame of `out` (its refresh rate; 240 Hz when it isn't known), less a little

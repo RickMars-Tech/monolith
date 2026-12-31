@@ -33,7 +33,7 @@ pub struct Line { pub t: String, pub c: String, pub s: f32, pub pts: Vec<f32>, p
 
 #[path = "quickedit.rs"]
 mod edit;
-pub use edit::{Grip, Held, WKey};
+pub use edit::{Grip, Held};
 
 pub struct Sketch {
     pub lines: Vec<Line>,

@@ -187,7 +187,7 @@ pub fn act(args: Vec<String>) {
                 let mut batch = vec![first];
                 while let Ok(more) = rx.try_recv() { batch.push(more); }
                 // (a set-…-volume or -mute for the same thing as a later one: only the later one)
-                let key = |a: &Vec<String>| (a.first().is_some_and(|c| c.starts_with("set-") && (c.ends_with("-volume"))).then(|| (a[0].clone(), a.get(1).cloned().unwrap_or_default())));
+                let key = |a: &Vec<String>| a.first().is_some_and(|c| c.starts_with("set-") && (c.ends_with("-volume"))).then(|| (a[0].clone(), a.get(1).cloned().unwrap_or_default()));
                 let n = batch.len();
                 for (i, args) in batch.iter().enumerate() {
                     if let Some(k) = key(args) { if batch[i + 1..n].iter().any(|b| key(b).as_ref() == Some(&k)) { continue; } }

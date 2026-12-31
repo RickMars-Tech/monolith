@@ -491,7 +491,7 @@ fn paint_page(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progre
         let q = v.cal.borrow_mut().morph_now(pg_moving || opening);
         if pg_moving || opening || q.is_some() { v.cal.borrow_mut().apart = false; }
         let orb = crate::calpage::orbit_on();
-        let mut page = |p: &mut Painter, pm: &mut PixmapMut, orb: bool, wf: f32, hf: f32, left: f32, hits: &mut Vec<(f32, f32, f32, f32, Hit)>| if orb {
+        let page = |p: &mut Painter, pm: &mut PixmapMut, orb: bool, wf: f32, hf: f32, left: f32, hits: &mut Vec<(f32, f32, f32, f32, Hit)>| if orb {
             let t0 = (crate::draw::pad_in(16.0, wf, hf, PAD) + 8.0).max(19.0);
             let hx = if alone { t0 + 38.0 + p.width_k(name, 18.0 * s, 0) / s } else { t0 + p.width_k(name, 18.0 * s, 5) / s } + 22.0;
             crate::calpage::orbit(p, pm, (wf, hf, y0 + NAV_Y), hx, y0 + t0 + 16.0, left, s, v, opening, hits);

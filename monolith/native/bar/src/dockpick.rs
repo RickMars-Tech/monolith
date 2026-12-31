@@ -2,7 +2,7 @@
 //! a search, every app that isn't pinned yet in a grid, A to Z. A click pins one and it leaves the
 //! grid (the others close up); it stays open for more until Esc, a click outside, or Done.
 
-use tiny_skia::{Color, Pixmap, PixmapMut, Transform};
+use tiny_skia::{Color, Pixmap, PixmapMut};
 
 use crate::cc::glyph_f;
 use crate::draw::{mid as id, Motion, Painter, OUT_CUBIC};

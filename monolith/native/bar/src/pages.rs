@@ -3846,7 +3846,7 @@ pub fn part(p: &mut Painter, pm: Option<&mut PixmapMut>, kind: &str, x: f32, y: 
                             let (_, _, _, _, _, accent) = tones(p);
                             
                             let (fw, fh) = (pw as f32, ph as f32);
-                            let k = fw / 1920.0;
+                            let _k = fw / 1920.0;
                             let acc = lv["accent"].as_str().and_then(|h| { let h = h.trim().trim_start_matches('#'); (h.len() == 6).then(|| u32::from_str_radix(h, 16).ok()).flatten() })
                                 .map_or(accent, |c| tiny_skia::Color::from_rgba8((c & 0xff) as u8, (c >> 8 & 0xff) as u8, (c >> 16) as u8, 255));
                             let dim = lv["dim"].as_f64().unwrap_or(50.0).clamp(0.0, 100.0) as f32 / 50.0;

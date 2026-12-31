@@ -5,7 +5,7 @@ use crate::draw::{c, Painter};
 use crate::faces::{alpha, fill, opt_num, opt_str, stroke, Buttons, Now};
 use crate::wfaces::{elide, fit_px, icon, lh};
 use std::cell::RefCell;
-use tiny_skia::{Color, FillRule, Mask, Path, PathBuilder, Pixmap, PixmapMut, PixmapPaint, Transform};
+use tiny_skia::{Color, FillRule, Mask, Path, PathBuilder, Pixmap, PixmapMut, Transform};
 
 /// a night page: the Manga style itself in dark mode, where every menu is white ink on black (the
 /// widgets stayed white paper between them). With any other style they're paper as always

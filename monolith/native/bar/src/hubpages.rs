@@ -1013,7 +1013,7 @@ fn network(p: &mut Painter, pm: &mut PixmapMut, v: &View, (x, y, w, h): Box4, s:
     let _new = crate::netpage::card_look(x);
     // (the tabs stay; under them the page scrolls)
     let view = (y + 54.0, h - 54.0);
-    let mut lay = |p: &mut Painter, hh: &mut Vec<_>, sc: f32| -> Option<(crate::draw::Scratch, f32)> {
+    let lay = |p: &mut Painter, hh: &mut Vec<_>, sc: f32| -> Option<(crate::draw::Scratch, f32)> {
         let mut l = crate::draw::scratch(pm.width(), pm.height())?;
         super::net::begin();
         let full = crate::netpage::draw(p, &mut l.as_mut(), y - sc, s, w, d, st, over, hh, true, pos);

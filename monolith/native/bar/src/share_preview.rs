@@ -1,7 +1,6 @@
 //! Offscreen rendering only. Never request a screen grab, lock the session or read the clipboard.
 use crate::{desk, dock, draw::Painter, island, lock, wall, widgets};
 use serde_json::{Value, json};
-use std::process::Command;
 use tiny_skia::{Pixmap, PixmapPaint, Transform};
 
 pub(crate) fn png(mut pic: Pixmap) -> Result<Vec<u8>, String> {

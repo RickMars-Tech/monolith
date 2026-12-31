@@ -885,7 +885,7 @@ fn all(p: &mut Painter, pm: &mut PixmapMut, top: f32, s: f32, panel: (f32, f32),
                 let over = (total + 24.0 - bh).max(0.0);
                 let off = PLAIN_SCROLL.with(|c| { let mut st = c.borrow_mut(); if st.2 != l.key { *st = (0.0, 0.0, l.key.clone()); } st.1 = over; st.0 = st.0.clamp(0.0, over); st.0 });
                 let mut y = if over > 0.0 { by0 + 12.0 - off } else { by0 + (bh - total) / 2.0 };
-                let mut paint = |pm: &mut PixmapMut, hits: &mut Vec<(f32, f32, f32, f32, Hit)>| {
+                let paint = |pm: &mut PixmapMut, hits: &mut Vec<(f32, f32, f32, f32, Hit)>| {
                 glyph(p, pm, if loading { "progress_activity" } else { "lyrics" }, bx0 + bw / 2.0, y + 20.0, 40.0, faint, s);
                 y += 50.0;
                 for line in lines { let lw = p.width_k(&line, 15.0 * s, 0) / s; p.text_k(pm, &line, (bx0 + (bw - lw) / 2.0) * s, (y + 10.0) * s, 15.0 * s, if l.plain.is_empty() { sub } else { text }, 0); y += 20.0; }

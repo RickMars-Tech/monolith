@@ -292,7 +292,7 @@ fn run(t: &Term, mut poke: UnixStream) {
                         let gone = s.gone;
                         s.feed(&buf[..n]);
                         // (scrolled back: the lines read there stay where they are while more are written)
-                        if seen { let _ = t.up.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |up| Some(s.still(up, gone))); }
+                        if seen { let _ = t.up.try_update(Ordering::Relaxed, Ordering::Relaxed, |up| Some(s.still(up, gone))); }
                         // (one that asks and asks and never reads the answers: not kept for it without end)
                         let told = std::mem::take(&mut s.reply);
                         if k.out.len() < 1 << 20 { k.out.extend(told); }

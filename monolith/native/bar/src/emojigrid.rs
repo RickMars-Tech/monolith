@@ -69,7 +69,7 @@ impl Grid {
     pub fn rows(&self, typed: Option<usize>) -> Vec<(f32, f32, Row)> {
         let mut out = Vec::new();
         let mut y = 0.0;
-        let mut cells = |out: &mut Vec<(f32, f32, Row)>, y: &mut f32, at: usize, n: usize| for k in (0..n).step_by(COLS) { out.push((*y, CELL, Row::Cells(at + k, (n - k).min(COLS)))); *y += CELL; };
+        let cells = |out: &mut Vec<(f32, f32, Row)>, y: &mut f32, at: usize, n: usize| for k in (0..n).step_by(COLS) { out.push((*y, CELL, Row::Cells(at + k, (n - k).min(COLS)))); *y += CELL; };
         if let Some(n) = typed { cells(&mut out, &mut y, 0, n); return out; }
         for &(g, at, n) in &self.groups { out.push((y, HEAD, Row::Head(g))); y += HEAD; cells(&mut out, &mut y, at, n); y += 6.0; }
         out
