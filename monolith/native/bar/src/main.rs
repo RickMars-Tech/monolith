@@ -3416,6 +3416,7 @@ fn main() {
             if buf.trim() == "debug mem" { mem_report(); continue; }
             #[cfg(feature = "memprof")]
             if buf.trim() == "debug memprof" { eprintln!("{}", memprof::dump("monolith")); continue; }
+
             if twice_at_once(buf.trim(), Instant::now()) { eprintln!("ipc: \"{}\" asked twice at once (a key bound twice?): the second let go", buf.trim()); continue; }
             let m = match buf.trim() {
                 "launcher" => Ipc::List(launcher::Kind::Apps), "clipboard" => Ipc::List(launcher::Kind::Clipboard),
@@ -25446,10 +25447,12 @@ impl App {
         // (not of one half open or going: that half was carried about)
         if self.on_way(which) { self.carry = None; return false; }
         if self.carry.is_some() { return true; }
-        if self.carry_tried.is_some_and(|t| t.elapsed() < Duration::from_millis(150)) { return false; }
+        if self.carry_tried.is_some_and(|t| t.elapsed() < Duration::from_millis(5000)) { return false; }
         let Some(p) = self.menu_panel(which) else { return false };
         let (out, scale) = (p.output.clone(), p.scale);
         let Some(name) = self.bars.iter().find(|b| b.output == out).map(|b| b.name.clone()) else { return false };
+        // (no wallpaper copy ready: the recipe can't be made, and two probe draws would only stall the drag)
+        if !finish::backdrop_ready(&name) { self.carry_tried = Some(Instant::now()); return false; }
         // (where the panes are drawn for: here)
         self.glass_at.insert(layer.wl_surface().id(), at);
         let _made = prof::Span::new("carry_make");

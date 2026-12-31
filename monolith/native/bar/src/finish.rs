@@ -814,7 +814,7 @@ pub struct Backdrop { pub w: usize, pub h: usize, pub px: Vec<u8> }
 /// (`failed`: when its picture couldn't be read: tried again 3 s on, not never)
 /// (`stale`: `bd` is still the copy from before (another wallpaper, another frost), shown until
 /// this one's is made)
-struct Kept { path: std::path::PathBuf, screen: (u32, u32), dark: bool, frost: u32, look: Material, bd: Option<Arc<Backdrop>>, failed: Option<std::time::Instant>, stale: bool }
+struct Kept { path: std::path::PathBuf, screen: (u32, u32), dark: bool, frost: u32, look: Material, bd: Option<Arc<Backdrop>>, failed: Option<std::time::Instant>, stale: bool, started: std::time::Instant }
 /// Settings → Style & colours → Glass frost, in px of blur (0: clear glass)
 fn frost_px() -> u32 { (crate::settings::current()["theme"]["glass"]["frost"].as_f64().unwrap_or(0.1).clamp(0.0, 1.0) * 14.0).round() as u32 }
 static BACKDROPS: std::sync::Mutex<Option<HashMap<String, Kept>>> = std::sync::Mutex::new(None);
@@ -999,6 +999,11 @@ pub fn tap_back(k: &TapOutside, x0: usize, x1: usize) {
 /// a recipe is being worked out: the menu is drawn to be looked at, not shown (nothing waits for
 /// a frame, nothing is sent)
 pub fn carry_capturing() -> bool { PROBE.with(|p| p.borrow().is_some()) }
+
+/// the wallpaper's copy is ready for this screen (carry recipe needs it)
+pub fn backdrop_ready(name: &str) -> bool {
+    BACKDROPS.lock().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|m| m.get(name)).is_some_and(|e| e.bd.is_some())
+}
 
 /// the next draw is over the black copy (`n` 1; pixels noted) or the white one (2); 0: over
 pub fn carry_probe(n: u8) {
@@ -1412,7 +1417,12 @@ pub fn glass_ctx(name: &str, path: Option<std::path::PathBuf>, screen: (u32, u32
     let look = Material::now(dark, frost);
     // (its picture not read last time (a video's still not made yet): again, 3 s on. Never again,
     // every card on every menu was drawn the slow way with no wallpaper to bend, for good)
-    let fresh = shelf.get(name).is_some_and(|e| e.path == path && e.screen == screen && e.dark == dark && e.frost == frost && e.look == look && !e.failed.is_some_and(|t| t.elapsed().as_secs() >= 3));
+    let mut fresh = shelf.get(name).is_some_and(|e| e.path == path && e.screen == screen && e.dark == dark && e.frost == frost && e.look == look && !e.failed.is_some_and(|t| t.elapsed().as_secs() >= 3));
+    // (no copy and no failure after a while: the making thread was lost; try again)
+    if fresh && shelf.get(name).is_some_and(|e| e.bd.is_none() && !e.stale && e.failed.is_none() && e.started.elapsed().as_secs() >= 8) {
+        if let Some(e) = shelf.get_mut(name) { e.failed = Some(std::time::Instant::now()); }
+        fresh = false;
+    }
     if !fresh {
         // (another wallpaper, or the glass set another way: the copy there is stays until the new
         // one is made. With none for that moment, every pane went grey, the frame's colour over
@@ -1423,7 +1433,7 @@ pub fn glass_ctx(name: &str, path: Option<std::path::PathBuf>, screen: (u32, u32
         // (another picture, not the same one frosted or tinted anew: the wallpaper is about to
         // read it for the screen. A video's still is read by nobody else)
         let wait_wall = carried && shelf.get(name).is_some_and(|e| e.path != path) && !path.to_string_lossy().contains("/live-thumbs/");
-        shelf.insert(name.to_string(), Kept { path: path.clone(), screen, dark, frost, look, bd: before, failed: None, stale: carried });
+        shelf.insert(name.to_string(), Kept { path: path.clone(), screen, dark, frost, look, bd: before, failed: None, stale: carried, started: std::time::Instant::now() });
         let name = name.to_string();
         std::thread::spawn(move || {
             let (w, h) = (screen.0.max(4), screen.1.max(4));
