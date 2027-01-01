@@ -274,5 +274,5 @@
  "Your settings from before are in {}. To have them back: Settings → Profiles → Bring back from a file, and pick next.json there.": "Tu configuración anterior está en {}. Para recuperarla: Ajustes → Perfiles → Restaurar desde un archivo, y elige allí next.json."
 ,
   "Xray blur (wallpaper only)": "Desenfoque Xray (solo fondo)",
-  "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (frosted glass, Niri only, experimental; can flicker during animations/drag)": "Activado: el desenfoque usa solo el fondo (más rápido). Desactivado: también desenfoca las ventanas detrás de los paneles (cristal esmerilado, solo Niri, experimental; puede parpadear durante animaciones/arrastre)",
+  "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (Niri only, experimental; can flicker during animations/drag)": "Activado: el desenfoque usa solo el fondo (más rápido). Desactivado: también desenfoca las ventanas detrás de los paneles (solo Niri, experimental; puede parpadear durante animaciones/arrastre)",
 }

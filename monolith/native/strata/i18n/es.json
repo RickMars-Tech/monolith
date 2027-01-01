@@ -1467,5 +1467,5 @@
  "✗ It matches none of them: the file is different (a broken or changed download), or that's another file's checksum": "✗ No coincide con ninguna: el archivo es distinto (una descarga rota o cambiada), o es la suma de otro archivo"
 ,
   "Xray blur (wallpaper only)": "Desenfoque Xray (solo fondo)",
-  "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (frosted glass, Niri only, experimental; can flicker during animations/drag)": "Activado: el desenfoque usa solo el fondo (más rápido). Desactivado: también desenfoca las ventanas detrás de los paneles (cristal esmerilado, solo Niri, experimental; puede parpadear durante animaciones/arrastre)",
+  "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (Niri only, experimental; can flicker during animations/drag)": "Activado: el desenfoque usa solo el fondo (más rápido). Desactivado: también desenfoca las ventanas detrás de los paneles (solo Niri, experimental; puede parpadear durante animaciones/arrastre)",
 }
