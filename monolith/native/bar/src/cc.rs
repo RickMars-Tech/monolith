@@ -1007,8 +1007,8 @@ fn head_row(p: &mut Painter, pm: &mut PixmapMut, v: &View, s: f32, y0: f32, wf: 
     let gx = ax + asz + 14.0;
     let room = (r - bw - 20.0 - gx).max(40.0);
     let eyebrow = crate::i18n::tr("Control center").caps();
-    let eyebrow = p.fit(&eyebrow, 10.0 * s, 5, (room - 20.0) * s);
-    spaced(p, pm, &eyebrow, gx * s, (y0 + 34.0) * s, 10.0 * s, sub, 5);
+    let eyebrow = crate::i18n::as_it_is(|| p.fit(&eyebrow, 10.0 * s, 5, (room - 20.0) * s));
+    crate::i18n::as_it_is(|| { spaced(p, pm, &eyebrow, gx * s, (y0 + 34.0) * s, 10.0 * s, sub, 5); });
     let hello = if hh < 5 { "Good night" } else if hh < 12 { "Good morning" } else if hh < 18 { "Good afternoon" } else { "Good evening" };
     // (the greeting in your language: whole, with your name in it, it had no translation (#44))
     // (Cyberpunk: as Night City says it)
@@ -1318,19 +1318,23 @@ pub fn slider(p: &mut Painter, pm: &mut PixmapMut, x: f32, y: f32, w: f32, h: f3
 #[allow(clippy::too_many_arguments)]
 pub fn caps(p: &mut Painter, pm: &mut PixmapMut, t: &str, x: f32, mid: f32, room: f32, s: f32, col: Color) {
     let t = crate::i18n::tr(t).caps();
-    // (a long word a little smaller first, then cut)
-    let w = spaced_w(p, &t, 9.5 * s, 0) / s;
-    let px = if w > room && w > 0.0 { (9.5 * room / w).max(8.0) } else { 9.5 };
-    let t = if spaced_w(p, &t, px * s, 0) / s > room { p.fit(&t, px * s, 0, room * 0.9 * s) } else { t };
-    spaced(p, pm, &t, x * s, mid * s, px * s, col, 0);
+    crate::i18n::as_it_is(|| {
+        // (a long word a little smaller first, then cut)
+        let w = spaced_w(p, &t, 9.5 * s, 0) / s;
+        let px = if w > room && w > 0.0 { (9.5 * room / w).max(8.0) } else { 9.5 };
+        let t = if spaced_w(p, &t, px * s, 0) / s > room { p.fit(&t, px * s, 0, room * 0.9 * s) } else { t };
+        spaced(p, pm, &t, x * s, mid * s, px * s, col, 0);
+    });
 }
 
 /// the same at a size of its own
 #[allow(clippy::too_many_arguments)]
 pub fn caps_px(p: &mut Painter, pm: &mut PixmapMut, t: &str, x: f32, mid: f32, room: f32, px: f32, s: f32, col: Color) {
     let t = crate::i18n::tr(t).caps();
-    let t = if spaced_w(p, &t, px * s, 0) / s > room { p.fit(&t, px * s, 0, room * 0.88 * s) } else { t };
-    spaced(p, pm, &t, x * s, mid * s, px * s, col, 0);
+    crate::i18n::as_it_is(|| {
+        let t = if spaced_w(p, &t, px * s, 0) / s > room { p.fit(&t, px * s, 0, room * 0.88 * s) } else { t };
+        spaced(p, pm, &t, x * s, mid * s, px * s, col, 0);
+    });
 }
 
 /// a hairline across (a card's foot, between rows)
@@ -1375,14 +1379,14 @@ fn head(p: &mut Painter, pm: &mut PixmapMut, (x, y, w, h): (f32, f32, f32, f32),
     let tagged = crate::draw::look().chamfer;
     if tagged {
         let t = crate::i18n::tr(name).caps();
-        let tw = (spaced_w(p, &t, 9.5 * s, 0) / s).min(room - 14.0) + 12.0;
+        let tw = crate::i18n::as_it_is(|| (spaced_w(p, &t, 9.5 * s, 0) / s).min(room - 14.0) + 12.0);
         crate::finish::cyber_tag(pm, (x + ins - 6.0) * s, (y + mid - 8.0) * s, tw * s, 16.0 * s, p.colors.accent);
     }
     caps(p, pm, name, x + ins, y + mid, if tagged { room - 14.0 } else { room }, s, if tagged { crate::draw::c(10, 6, 8, 255) } else { sub });
     if !note.is_empty() {
         let t = p.fit(note, 11.0 * s, 0, (w * 0.6) * s);
-        let tw = tnum_w(p, &t, 11.0 * s, 0) / s;
-        tnum(p, pm, &t, (x + w - ins - tw) * s, (y + mid) * s, 11.0 * s, sub, 0);
+        let tw = crate::i18n::as_it_is(|| tnum_w(p, &t, 11.0 * s, 0) / s);
+        crate::i18n::as_it_is(|| { tnum(p, pm, &t, (x + w - ins - tw) * s, (y + mid) * s, 11.0 * s, sub, 0); });
     }
     x + ins
 }

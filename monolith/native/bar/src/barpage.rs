@@ -845,14 +845,14 @@ fn dock_editor(p: &mut Painter, mut pm: Option<&mut PixmapMut>, x: f32, y: f32, 
     let dragging = st.zdrag.as_ref().filter(|d| d.moved).cloned();
     st.zgeo = boxes.iter().map(|b| ZBox { zone: b.zone, rect: [b.rect[0] + x, b.rect[1] + y, b.rect[2], b.rect[3]], chips: b.chips.iter().map(|c| [c[0] + x, c[1] + y, c[2], c[3]]).collect() }).collect();
     if let Some(pm) = pm.as_deref_mut() {
-        for (i, l) in lines.iter().enumerate() { p.text_k(pm, l, x * s, (y + 8.0 + i as f32 * 15.0) * s, 11.0 * s, t.sub, 0); }
+        for (i, l) in lines.iter().enumerate() { crate::i18n::as_it_is(|| { p.text_k(pm, l, x * s, (y + 8.0 + i as f32 * 15.0) * s, 11.0 * s, t.sub, 0); }); }
         Painter::pill(pm, x * s, (y + top) * s, w * s, (zh + 16.0) * s, 18.0 * s, t.frame);
         // (the apps: three stand-ins and their name)
         let (mx, my) = (x + w / 2.0, y + top + 8.0 + zh / 2.0);
         for k in 0..3 { edged(pm, mx - 41.0 + k as f32 * 29.0, my - 20.0, 24.0, 24.0, 8.0, t.high, 1.0, t.ring, s); }
-        let l = p.fit(crate::i18n::tr("Your apps"), 10.0 * s, 0, (apps_w - 4.0) * s);
-        let tw = p.width(&l, 10.0 * s) / s;
-        p.text_k(pm, &l, (mx - tw / 2.0) * s, (my + 16.0) * s, 10.0 * s, t.sub, 0);
+        let l = p.fit("Your apps", 10.0 * s, 0, (apps_w - 4.0) * s);
+        let tw = crate::i18n::as_it_is(|| p.width(&l, 10.0 * s)) / s;
+        crate::i18n::as_it_is(|| { p.text_k(pm, &l, (mx - tw / 2.0) * s, (my + 16.0) * s, 10.0 * s, t.sub, 0); });
     }
     for b in &boxes {
         let (bx, by, bw, bh) = (x + b.rect[0], y + b.rect[1], b.rect[2], b.rect[3]);
@@ -861,14 +861,14 @@ fn dock_editor(p: &mut Painter, mut pm: Option<&mut PixmapMut>, x: f32, y: f32, 
         if let Some(pm) = pm.as_deref_mut() {
             let hk = st.motion.to(crate::draw::mid("zonehot", b.zone), hot as u8 as f32, 160.0, crate::draw::OUT_CUBIC);
             edged(pm, bx, by, bw, bh, 14.0, crate::draw::lerp(t.container, crate::draw::lerp(t.container, t.accent, 0.14), hk), 1.0 + hk, crate::draw::lerp(t.ring, t.accent, hk), s);
-            let label = crate::i18n::tr(match b.zone { 10 => "Before the apps", 11 => "After the apps",
-                _ => if dragging.as_ref().is_some_and(|d| d.from != D_ALL) { "Drop here to take it off the dock" } else { "All modules: drag one onto the dock to add it, as many of each as you like" } });
+            let label = match b.zone { 10 => "Before the apps", 11 => "After the apps",
+                _ => if dragging.as_ref().is_some_and(|d| d.from != D_ALL) { "Drop here to take it off the dock" } else { "All modules: drag one onto the dock to add it, as many of each as you like" } };
             let label = p.fit(label, 10.0 * s, 0, (bw - 24.0) * s);
-            p.text_k(pm, &label, (bx + 12.0) * s, (by + if b.zone == D_ALL { 16.0 } else { 13.0 }) * s, 10.0 * s, t.sub, 0);
+            crate::i18n::as_it_is(|| { p.text_k(pm, &label, (bx + 12.0) * s, (by + if b.zone == D_ALL { 16.0 } else { 13.0 }) * s, 10.0 * s, t.sub, 0); });
             if list.is_empty() && !hot {
-                let msg = crate::i18n::tr("Drop modules here");
-                let tw = p.width(msg, 11.0 * s) / s;
-                if tw < bw - 8.0 { p.text_k(pm, msg, (bx + (bw - tw) / 2.0) * s, (by + bh / 2.0 + 8.0) * s, 11.0 * s, t.sub, 0); }
+                let msg = p.fit("Drop modules here", 11.0 * s, 0, (bw - 8.0) * s);
+                let tw = crate::i18n::as_it_is(|| p.width(&msg, 11.0 * s)) / s;
+                if tw < bw - 8.0 { crate::i18n::as_it_is(|| { p.text_k(pm, &msg, (bx + (bw - tw) / 2.0) * s, (by + bh / 2.0 + 8.0) * s, 11.0 * s, t.sub, 0); }); }
             }
         }
         zone_chips(p, pm.as_deref_mut(), b, list, b.zone == D_ALL, x, y, s, st, &t, dragging.as_ref(), hits);

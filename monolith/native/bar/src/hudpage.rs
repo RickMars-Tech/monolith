@@ -96,7 +96,7 @@ fn hud_editor(p: &mut Painter, mut pm: Option<&mut PixmapMut>, x: f32, y: f32, w
     let over = dragging.as_ref().and_then(|d| crate::barpage::zone_at(st, d.at.0, d.at.1)).map(|b| b.zone);
     for zone in [ON, OFF] {
         let l = list(&st.v, zone);
-        let ws: Vec<f32> = l.iter().map(|i| (p.width(crate::i18n::tr(item(i).0), 12.0 * s) / s + 47.0).min(w - 16.0)).collect();
+        let ws: Vec<f32> = l.iter().map(|i| (crate::i18n::as_it_is(|| p.width(crate::i18n::tr(item(i).0), 12.0 * s)) / s + 47.0).min(w - 16.0)).collect();
         let (at, fh) = flow(&ws, w - 16.0);
         let bh = fh + 40.0;
         let hot = over == Some(zone);
@@ -132,7 +132,7 @@ fn chip(p: &mut Painter, pm: &mut PixmapMut, id: &str, x: f32, y: f32, w: f32, a
     edged(pm, x, y, w, 36.0, 10.0, fade(crate::draw::lerp(t.high, crate::draw::lerp(t.high, t.text, 0.1), hk)), 1.0, fade(t.ring), s);
     glyph_f(p, pm, icon, x + 20.5, y + 18.0, 17.0, fade(t.accent), s, false);
     let l = p.fit(crate::i18n::tr(name), 12.0 * s, 0, (w - 45.0) * s);
-    p.text_k(pm, &l, (x + 35.0) * s, (y + 18.0) * s, 12.0 * s, fade(t.text), 0);
+    crate::i18n::as_it_is(|| { p.text_k(pm, &l, (x + 35.0) * s, (y + 18.0) * s, 12.0 * s, fade(t.text), 0); });
 }
 
 /// what's under the pointer while it's carried

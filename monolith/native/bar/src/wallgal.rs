@@ -1668,12 +1668,12 @@ pub(super) fn rail(p: &mut Painter, pm: &mut PixmapMut, t: &Tones, st: &mut Stat
     if room >= head + aim_h {
         y += 8.0; rule(pm, y); y += 13.0;
         let (a, _) = next();
-        p.text_k(pm, &crate::i18n::tr("Details").caps(), x * s, y * s, 9.5 * s, fade(t.sub, a), 5);
+        crate::i18n::as_it_is(|| { p.text_k(pm, &crate::i18n::tr("Details").caps(), x * s, y * s, 9.5 * s, fade(t.sub, a), 5); });
         y += 19.0;
     } else { y += 14.0; }
     let v = crate::settings::current();
     let (vx, vw) = (x + lw, iw - lw);
-    let label = |p: &mut Painter, pm: &mut PixmapMut, text: &str, y: f32, a: f32| { let q = p.fit(text, 10.5 * s, 0, (lw - 6.0) * s); p.text_k(pm, &q, x * s, y * s, 10.5 * s, fade(t.sub, a), 0); };
+    let label = |p: &mut Painter, pm: &mut PixmapMut, text: &str, y: f32, a: f32| { let q = p.fit(text, 10.5 * s, 0, (lw - 6.0) * s); crate::i18n::as_it_is(|| { p.text_k(pm, &q, x * s, y * s, 10.5 * s, fade(t.sub, a), 0); }); };
     if show[0] {
         let (a, d) = next();
         label(p, pm, labels[0], y + d, a);
@@ -1763,7 +1763,7 @@ pub(super) fn rail(p: &mut Painter, pm: &mut PixmapMut, t: &Tones, st: &mut Stat
     if palette {
         y -= 3.0; rule(pm, y); y += 13.0;
         let (a, _) = next();
-        p.text_k(pm, &crate::i18n::tr("Palette").caps(), x * s, y * s, 9.5 * s, fade(t.sub, a), 5);
+        crate::i18n::as_it_is(|| { p.text_k(pm, &crate::i18n::tr("Palette").caps(), x * s, y * s, 9.5 * s, fade(t.sub, a), 5); });
         y += 19.0;
         let cell = iw / 4.0;
         for i in 0..4 {

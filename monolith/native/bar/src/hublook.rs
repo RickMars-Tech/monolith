@@ -513,9 +513,10 @@ fn filter(p: &mut Painter, pm: &mut PixmapMut, (x, y, w, h): (f32, f32, f32, f32
     edged(pm, x, y, w, h, 10.0, s, k.control, if f.is_empty() { k.line } else { k.accent });
     let room = w - 22.0;
     if f.is_empty() {
-        let px = fit_px(p, if w < 120.0 { "Filter…" } else { "Filter pages…" }, 12.0, room, s).max(9.0);
-        let t = p.fit(if w < 120.0 { "Filter…" } else { "Filter pages…" }, px * s, 0, room * s);
-        p.text_k(pm, &t, (x + 11.0) * s, (y + h / 2.0) * s, px * s, k.sub, 0);
+        let label = if w < 120.0 { "Filter…" } else { "Filter pages…" };
+        let px = fit_px(p, label, 12.0, room, s).max(9.0);
+        let t = p.fit(label, px * s, 0, room * s);
+        crate::i18n::as_it_is(|| { p.text_k(pm, &t, (x + 11.0) * s, (y + h / 2.0) * s, px * s, k.sub, 0); });
         return;
     }
     let end = p.typed_in(pm, crate::draw::mid("typed-pages", 0), &f, (x + 11.0) * s, (y + h / 2.0) * s, 12.0 * s, (room - 2.0) * s, k.text, 0, false) / s;
@@ -555,7 +556,7 @@ fn list_side(p: &mut Painter, pm: &mut PixmapMut, v: &View, s: f32, dy: f32, hf:
             let room = w - 36.0 - 26.0;
             let px = fit_px_k(p, name, 13.0, room, s, 5).max(9.5);
             let t = p.fit(name, px * s, 5, room * s);
-            p.text_k(pm, &t, (x + 36.0) * s, mid * s, px * s, ink, 5);
+            crate::i18n::as_it_is(|| { p.text_k(pm, &t, (x + 36.0) * s, mid * s, px * s, ink, 5); });
             let t = i.to_string();
             let tw = tnum_w(p, &t, 10.0 * s, 0) / s;
             tnum(p, pm, &t, (x + w - 10.0 - tw) * s, mid * s, 10.0 * s, alpha(ink, 0.75), 0);
@@ -563,16 +564,16 @@ fn list_side(p: &mut Painter, pm: &mut PixmapMut, v: &View, s: f32, dy: f32, hf:
         hits.push((x, ry - 1.0, w, ROW, Hit::Tab(i)));
     }
     if small { return; }
-    if l.is_empty() { let t = p.fit("No page is called that", 11.5 * s, 0, (w - 12.0) * s); p.text_k(pm, &t, (x + 6.0) * s, (ly + 18.0) * s, 11.5 * s, k.sub, 0); }
+    if l.is_empty() { let t = p.fit("No page is called that", 11.5 * s, 0, (w - 12.0) * s); crate::i18n::as_it_is(|| { p.text_k(pm, &t, (x + 6.0) * s, (ly + 18.0) * s, 11.5 * s, k.sub, 0); }); }
     // (at its foot: what the keys do, and how many are left)
     let hint = crate::i18n::trf("Tab and Shift+Tab go round, typing filters ({} of {})", &[&l.len(), &PAGES.len()]);
-    let lines = crate::faces::wrap_pub(p, &hint, 10.5 * s, (w - 4.0 - e) * s, 0);
+    let lines = crate::i18n::as_it_is(|| crate::faces::wrap_pub(p, &hint, 10.5 * s, (w - 4.0 - e) * s, 0));
     let n = lines.len().min(4);
     let foot = dy + hf - P - e;
     let from = foot - n as f32 * 14.0;
     if from - 10.0 > ly + 8.0 * ROW - 6.0 {
         Painter::pill_plain(pm, x * s, (from - 9.0) * s, w * s, s.floor().max(1.0), 0.0, if k.line.alpha() > 0.05 { k.line } else { alpha(k.text, 0.12) });
-        for (i, t) in lines.iter().take(n).enumerate() { p.text_k(pm, t, (x + 2.0 + e * 0.6) * s, (from + 7.0 + i as f32 * 14.0) * s, 10.5 * s, k.quiet, 0); }
+        for (i, t) in lines.iter().take(n).enumerate() { crate::i18n::as_it_is(|| { p.text_k(pm, t, (x + 2.0 + e * 0.6) * s, (from + 7.0 + i as f32 * 14.0) * s, 10.5 * s, k.quiet, 0); }); }
     }
 }
 
@@ -599,7 +600,7 @@ fn list_top(p: &mut Painter, pm: &mut PixmapMut, v: &View, s: f32, dy: f32, wf: 
         let room = CELL - 14.0;
         let px = fit_px_k(p, name, 10.5, room, s, 5).max(8.0);
         let t = p.fit(name, px * s, 5, room * s);
-        centered(p, pm, &t, cx + CELL / 2.0, y + 41.0, px, ink, 5, s);
+        crate::i18n::as_it_is(|| { centered(p, pm, &t, cx + CELL / 2.0, y + 41.0, px, ink, 5, s); });
         tnum(p, pm, &i.to_string(), (cx + CELL - 17.0) * s, (y + 14.0) * s, 9.0 * s, alpha(ink, 0.7), 0);
         hits.push((cx, y, CELL, TOP_H, Hit::Tab(i)));
     }
