@@ -159,6 +159,7 @@ const LOCK_OUT: &[(Lit, &str)] = &[(Lit::S("same"), "Same as locking"), (Lit::S(
 pub static CUSTOM: &[Row] = &[
     Row { page: "Wallpaper", key: "wallpaper.engineTab", def: Lit::B(true), icon: "deployed_code", title: "Wallpaper Engine tab", desc: "In the wallpaper picker: only what Steam has downloaded from Wallpaper Engine's Workshop. It's there once you have some", ctl: Ctl::Toggle, show: Show::Always },
     Row { page: "Wallpaper", key: "", def: Lit::Null, icon: "wallpaper", title: "Pick a wallpaper", desc: "Every picture and video in your wallpapers folder", ctl: Ctl::Button { label: "Open", act: "wallpaper.pick" }, show: Show::Always },
+    Row { page: "Wallpaper", key: "niri-overview-backdrop", def: Lit::B(false), icon: "wallpaper_slideshow", title: "Wallpaper in overview backdrop", desc: "Show the current wallpaper behind Niri's overview (also fixes overview workspace-switch flicker)", ctl: Ctl::Toggle, show: Show::Niri },
     Row { page: "WallPlaylist", key: "", def: Lit::Null, icon: "skip_next", title: "Next wallpaper", desc: "Move on now (the timer starts again)", ctl: Ctl::Button { label: "Next", act: "wallpaper.next" }, show: Show::When(playlist_every) },
     Row { page: "LockScreen", key: "lock.now", def: Lit::Null, icon: "lock", title: "Lock now", desc: "", ctl: Ctl::Button { label: "Lock", act: "lock" }, show: Show::Always },
     Row { page: "Notifications", key: "notifications.dnd", def: Lit::B(false), icon: "do_not_disturb_on", title: "Do not disturb", desc: "Only urgent notifications pop up; the rest wait in Notifications", ctl: Ctl::Toggle, show: Show::Always },
@@ -242,7 +243,7 @@ pub static CUSTOM: &[Row] = &[
     Row { page: "Effects", key: "theme.transparency", def: Lit::B(true), icon: "opacity", title: "Transparency", desc: "Panels let the wallpaper show through", ctl: Ctl::Toggle, show: Show::Always },
     Row { page: "Effects", key: "theme.panelOpacity", def: Lit::N(1.0), icon: "opacity", title: "Panel opacity", desc: "How solid the bar, menus, dock and pop-ups are. Below 100 % you see through them", ctl: Ctl::Number { from: 0.2, to: 1.0, step: 0.05, scale: 1.0, unit: "%", zero: "" }, show: Show::Not("theme.transparency", Lit::B(true), Lit::B(false)) },
     Row { page: "Effects", key: "theme.blur", def: Lit::B(false), icon: "blur_on", title: "Blur behind panels", desc: "The wallpaper and windows blurred behind menus and the bar", ctl: Ctl::Toggle, show: Show::Not("theme.transparency", Lit::B(true), Lit::B(false)) },
-    Row { page: "Effects", key: "niri-blur-xray", def: Lit::B(true), icon: "blur_circular", title: "Xray blur (wallpaper only)", desc: "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (Niri only, experimental; can flicker during animations/drag)", ctl: Ctl::Toggle, show: Show::All(&[Show::Niri, Show::Not("theme.blur", Lit::B(true), Lit::B(false))]) },
+    Row { page: "Effects", key: "niri-blur-xray", def: Lit::B(true), icon: "blur_circular", title: "Xray blur (wallpaper only)", desc: "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (Niri/Hyprland, experimental; can flicker during animations/drag)", ctl: Ctl::Toggle, show: Show::All(&[Show::When(|_| crate::niri_here() || crate::hypr::here()), Show::Not("theme.blur", Lit::B(true), Lit::B(false))]) },
     Row { page: "Effects", key: "theme.blurOverFullscreen", def: Lit::B(true), icon: "fullscreen", title: "Blur over fullscreen apps", desc: "Menus keep their blur over an app in fullscreen. Off: no blur there (lighter on a slow GPU). Never in Game mode", ctl: Ctl::Toggle, show: Show::All(&[Show::Not("theme.transparency", Lit::B(true), Lit::B(false)), Show::Is("theme.blur", Lit::B(false), Lit::B(true))]) },
     Row { page: "Effects", key: "theme.blurStrength", def: Lit::N(3.0), icon: "deblur", title: "Blur strength", desc: "1 is a light haze, 8 is very soft", ctl: Ctl::Number { from: 1.0, to: 8.0, step: 1.0, scale: 1.0, unit: "", zero: "" }, show: Show::All(&[Show::Not("theme.transparency", Lit::B(true), Lit::B(false)), Show::Is("theme.blur", Lit::B(false), Lit::B(true))]) },
     Row { page: "Effects", key: "theme.material", def: Lit::S(""), icon: "texture", title: "Material", desc: "A texture under the panels", ctl: Ctl::Choice(&[(Lit::S(""), "The style's own"), (Lit::S("none"), "None (flat)"), (Lit::S("concrete"), "Concrete"), (Lit::S("paper"), "Paper"), (Lit::S("steel"), "Brushed steel"), (Lit::S("lacquer"), "Black lacquer")]), show: Show::Always },
@@ -1798,6 +1799,7 @@ pub fn value(v: &Value, niri: &serde_json::Map<String, Value>, r: &Row) -> Value
     if let Some(b) = r.key.strip_prefix("niri-off:") { return (!has(&format!("{b}|off"))).into(); }
     if let Some(b) = r.key.strip_prefix("niri-flat:") { return (raw(&format!("{b}|accel-profile")).as_deref() == Some("flat")).into(); }
     if r.key == "niri-blur-xray" { return (crate::settings::get("theme.blurXray").as_bool() != Some(false)).into(); }
+    if r.key == "niri-overview-backdrop" { return (crate::settings::get("niri.overviewBackdrop").as_bool() == Some(true)).into(); }
     match r.key {
         // (on only when panels are see-through: it was on by default with the panels at full
         // opacity, so it showed on with nothing see-through, and switching it off changed nothing)
@@ -2316,11 +2318,65 @@ fn niri_blur_xray(on: bool) -> bool {
     ok
 }
 
+fn hypr_blur_xray(on: bool) -> bool {
+    std::process::Command::new("hyprctl").args(["keyword", "decoration:blur:xray", if on { "true" } else { "false" }])
+        .status().map(|s| s.success()).unwrap_or(false)
+}
+
+fn niri_overview_backdrop(on: bool) -> bool {
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
+    let mut ok = false;
+    let mark = "// monolith-overview-backdrop";
+    let block = "\n// monolith-overview-backdrop\nlayer-rule {\n    match namespace=\"^monolith-native-wallpaper$\"\n    place-within-backdrop true\n}\n";
+    for p in [home.join(".config/niri/config/rules.kdl"), home.join(".config/niri/rules.kdl")] {
+        let Ok(t) = std::fs::read_to_string(&p) else { continue };
+        let mut out = t.clone();
+        if on {
+            if !out.contains(mark) { out.push_str(block); }
+        } else if let Some(i) = out.find(mark) {
+            let rest = &out[i..];
+            let mut depth = 0i32; let mut seen = false; let mut end = rest.len();
+            for (idx, ch) in rest.char_indices() {
+                if ch == '{' { depth += 1; seen = true; }
+                if ch == '}' { depth -= 1; if seen && depth == 0 { end = idx + 1; break; } }
+            }
+            let mut start = i;
+            while start > 0 && out.as_bytes().get(start - 1) == Some(&b'\n') { start -= 1; }
+            out.replace_range(start..i + end, "");
+        }
+        if out != t { ok = std::fs::write(&p, out.trim_end().to_string() + "\n").is_ok() || ok; } else { ok = true; }
+    }
+    // background-color transparent in layout.kdl (needed so backdrop shows through workspaces)
+    let line = "    background-color \"transparent\" // monolith-overview-backdrop";
+    for lp in [home.join(".config/niri/config/layout.kdl"), home.join(".config/niri/layout.kdl")] {
+        let Ok(t) = std::fs::read_to_string(&lp) else { continue };
+        let mut out = t.clone();
+        if on {
+            if !out.contains("monolith-overview-backdrop") {
+                if let Some(i) = out.find("layout {") {
+                    if let Some(nl) = out[i..].find('\n') { out.insert_str(i + nl + 1, &(line.to_string() + "\n")); }
+                }
+            }
+        } else {
+            out = out.lines().filter(|l| !l.contains("monolith-overview-backdrop")).collect::<Vec<_>>().join("\n");
+            if t.ends_with('\n') { out.push('\n'); }
+        }
+        if out != t { let _ = std::fs::write(&lp, out); }
+    }
+    ok
+}
+
 pub fn niri_write(key: &str, val: &Value) -> bool {
     if key == "niri-blur-xray" {
         let on = val.as_bool() != Some(false);
         crate::settings::write("theme.blurXray", Value::Bool(on));
+        if crate::hypr::here() { return hypr_blur_xray(on); }
         return niri_blur_xray(on);
+    }
+    if key == "niri-overview-backdrop" {
+        let on = val.as_bool() == Some(true);
+        crate::settings::write("niri.overviewBackdrop", Value::Bool(on));
+        return niri_overview_backdrop(on);
     }
     crate::places::follow(key);
     outputs_forget();
