@@ -4356,7 +4356,7 @@ fn paint_once(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progre
                 glyph_f(p, &mut pm, cat.icon, lx + 22.0, y + 22.0, 19.0 * sc, lerp(text, on_accent, ck), s, cur);
                 let cat_room = (lw - 74.0) * s;
                 let ct = p.fit(cat.title, 13.0 * s, if cur { 5 } else { 0 }, cat_room);
-                p.text_k(&mut pm, &ct, (lx + 48.0) * s, (y + 22.0) * s, 13.0 * s, text, if cur { 5 } else { 0 });
+                crate::i18n::as_it_is(|| { p.text_k(&mut pm, &ct, (lx + 48.0) * s, (y + 22.0) * s, 13.0 * s, text, if cur { 5 } else { 0 }); });
                 if many {
                     let rot = st.motion.to(id("catr", ci), if cur { 0.0 } else { -90.0 }, 380.0, OUT_CUBIC);
                     glyph_turn(p, &mut pm, "expand_more", lx + lw - 19.0, y + 22.0, 18.0, sub, s, false, rot, 1.0);
@@ -4390,7 +4390,7 @@ fn paint_once(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progre
                             if hk > 0.003 { Painter::pill(&mut pm, (lx + 30.0) * s, ty * s, (lw - 30.0) * s, 34.0 * s, 10.0 * s, alpha(high, 0.7 * hk)); }
                             let room_w = (lw - 56.0) * s;
                             let tl = p.fit(t.1, 12.0 * s, if on { 5 } else { 0 }, room_w);
-                            p.text_k(&mut pm, &tl, (lx + 42.0 + 3.0 * hk) * s, (ty + 17.0) * s, 12.0 * s, if on { text } else { sub }, if on { 5 } else { 0 });
+                            crate::i18n::as_it_is(|| { p.text_k(&mut pm, &tl, (lx + 42.0 + 3.0 * hk) * s, (ty + 17.0) * s, 12.0 * s, if on { text } else { sub }, if on { 5 } else { 0 }); });
                             if k > 0.6 { hits.push((lx + 30.0, ty, lw - 30.0, 34.0, Hit::Tab(t.0))); }
                         }
                     }
