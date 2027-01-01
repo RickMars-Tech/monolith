@@ -104,15 +104,15 @@ pub fn paint(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, st: &mu
 
     // what's in it: what a line is up to the middle's left, the rest after it
     // (as wide as the longest of them, in any language)
-    let widest = rows.iter().map(|r| p.width_k(crate::i18n::tr(r.0), 12.5 * s, 5) / s).fold(0.0f32, f32::max);
+    let widest = rows.iter().map(|r| p.width_k(r.0, 12.5 * s, 5) / s).fold(0.0f32, f32::max);
     let col = (widest + 30.0).clamp(134.0, 200.0);
     for (i, (label, val)) in rows.iter().enumerate() {
         let y = ROWS + i as f32 * LINE + LINE / 2.0;
         let l = p.fit(label, 12.5 * s, 5, (col - 28.0) * s);
-        let lw = p.width_k(&l, 12.5 * s, 5);
-        p.text_k(&mut pm, &l, col * s - lw, y * s, 12.5 * s, text, 5);
+        let lw = crate::i18n::as_it_is(|| p.width_k(&l, 12.5 * s, 5));
+        crate::i18n::as_it_is(|| { p.text_k(&mut pm, &l, col * s - lw, y * s, 12.5 * s, text, 5); });
         let v = p.fit(val, 12.5 * s, 0, (wl - col - 14.0 - 24.0) * s);
-        p.text_k(&mut pm, &v, (col + 14.0) * s, y * s, 12.5 * s, sub, 0);
+        crate::i18n::as_it_is(|| { p.text_k(&mut pm, &v, (col + 14.0) * s, y * s, 12.5 * s, sub, 0); });
     }
 
     // More info

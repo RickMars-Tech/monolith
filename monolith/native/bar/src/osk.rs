@@ -368,8 +368,8 @@ fn handles(p: &mut Painter, pm: &mut PixmapMut, (w, h): (f32, f32), s: f32, over
     let Some(b) = v.caps.iter().find(|c| c.k == K::Size) else { return };
     let (px, x) = (13.0 * v.k.max(0.7), 30.0 * k);
     // (as far as the handle in the middle)
-    let words = p.fit(crate::i18n::tr("Drag an edge or a corner"), px * s, 0, (w / 2.0 - 40.0 * k - x) * s);
-    p.text_k(pm, &words, x * s, (b.y + b.h / 2.0) * s, px * s, text, 0);
+    let words = p.fit("Drag an edge or a corner", px * s, 0, (w / 2.0 - 40.0 * k - x) * s);
+    crate::i18n::as_it_is(|| { p.text_k(pm, &words, x * s, (b.y + b.h / 2.0) * s, px * s, text, 0); });
 }
 
 /// a smiling face (the icon font here has none), its middle at (x, y)

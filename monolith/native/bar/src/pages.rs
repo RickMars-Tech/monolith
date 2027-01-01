@@ -3622,7 +3622,7 @@ pub fn part(p: &mut Painter, pm: Option<&mut PixmapMut>, kind: &str, x: f32, y: 
             let (n, from, hypr) = (o["count"].as_u64().unwrap_or(0), o["from"].as_str().unwrap_or("").to_string(), o["hyprland"].as_bool() == Some(true));
             let (text, accent) = (tones(p).3, tones(p).5);
             let mut pm = pm;
-            if let Some(pm) = pm.as_deref_mut() { p.text_k(pm, &crate::i18n::tr("Your shortcuts from before Monolith"), (x + crate::prefrail::in_()) * s, (y + 10.0) * s, 14.0 * s, text, 0); }
+            if let Some(pm) = pm.as_deref_mut() { p.text_k(pm, "Your shortcuts from before Monolith", (x + crate::prefrail::in_()) * s, (y + 10.0) * s, 14.0 * s, text, 0); }
             let t = if hypr { crate::i18n::trf("Your old shortcuts are niri's ({}), so they can't be used on Hyprland.", &[&from]) }
                 else if n > 0 { crate::i18n::trf("{} shortcuts from the niri config you had before ({}). Where Monolith uses the same keys, your old shortcut gets them (Monolith's keeps its place with no keys), except the launcher, Settings and lock keys.", &[&n.to_string(), &from]) }
                 else { String::new() };
@@ -3648,7 +3648,7 @@ pub fn part(p: &mut Painter, pm: Option<&mut PixmapMut>, kind: &str, x: f32, y: 
             let ask = crate::prefs::RESET_ASK.load(std::sync::atomic::Ordering::Relaxed);
             let (text, accent) = (tones(p).3, tones(p).5);
             let mut pm = pm;
-            if let Some(pm) = pm.as_deref_mut() { p.text_k(pm, &crate::i18n::tr("Reset to Monolith's shortcuts"), (x + crate::prefrail::in_()) * s, (y + 10.0) * s, 14.0 * s, text, 0); }
+            if let Some(pm) = pm.as_deref_mut() { p.text_k(pm, "Reset to Monolith's shortcuts", (x + crate::prefrail::in_()) * s, (y + 10.0) * s, 14.0 * s, text, 0); }
             let t = if ask { "Every shortcut you changed, added or took the keys from goes back to Monolith's own. Sure? (Undo can bring yours back.)" }
                 else { "Monolith's own shortcuts, as they came, in place of yours. A copy of yours is kept for Undo." };
             let mut th = 26.0 + part(p, pm.as_deref_mut(), &format!("text:{}", crate::i18n::tr(t)), x + 6.0, y + 26.0, w - 12.0, s, st, hits).unwrap_or(0.0);

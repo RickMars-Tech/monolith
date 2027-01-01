@@ -304,9 +304,9 @@ pub fn card(p: &mut Painter, kind: &str, x: f32, y: f32, w: f32, mut pm: Option<
                     crate::prefs::boxed(pm, x, cy, w, h, 16.0, crate::prefrail::plain(if r >= 3 { faint(high, 0.6) } else { high }), crate::prefrail::edge(ow), oc, s);
                     let (icon, ink) = match r { 0 => ("error", error), 1 => ("handyman", accent), 2 => ("info", sub), 3 => ("check_circle", accent), _ => ("visibility_off", sub) };
                     crate::cc::glyph_f(p, pm, icon, x + 28.0, cy + if lines.is_empty() && step.is_empty() { h / 2.0 } else { 26.0 }, 22.0, ink, s, r != 2);
-                    let t = p.fit(crate::i18n::tr(&f.title), 14.0 * s, 5, room * s);
+                    let t = p.fit(&f.title, 14.0 * s, 5, room * s);
                     let ty = if lines.is_empty() && step.is_empty() { cy + h / 2.0 } else { cy + 20.0 };
-                    p.text_k(pm, &t, (x + 58.0) * s, ty * s, 14.0 * s, text, 5);
+                    crate::i18n::as_it_is(|| { p.text_k(pm, &t, (x + 58.0) * s, ty * s, 14.0 * s, text, 5); });
                     let mut ly = cy + 40.0;
                     for t in &lines { p.text_k(pm, t, (x + 58.0) * s, ly * s, 12.0 * s, sub, 0); ly += 17.0; }
                     if !step.is_empty() {

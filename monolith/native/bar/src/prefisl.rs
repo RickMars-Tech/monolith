@@ -728,8 +728,8 @@ const GAPS: f32 = 14.0;
 const FIND: f32 = 140.0;
 /// the narrowest window the groups' names fit in, in your language
 pub fn least(p: &mut Painter) -> f32 {
-    let words: f32 = GROUPS.iter().map(|t| p.width_k(crate::i18n::tr(t), 13.0, 3) + GAPS).sum();
-    let name = 41.0 + p.width_k(crate::i18n::tr("Settings"), 15.0, 3);
+    let words: f32 = GROUPS.iter().map(|t| p.width_k(t, 13.0, 3) + GAPS).sum();
+    let name = 41.0 + p.width_k("Settings", 15.0, 3);
     2.0 * (SIDE + 30.0) + name + 32.0 + words + FIND + 46.0
 }
 

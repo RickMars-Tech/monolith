@@ -179,7 +179,7 @@ pub fn draw(p: &mut Painter, pm: &mut PixmapMut, x: f32, y: f32, w: f32, s: f32,
         Painter::pill(pm, fx * s, fy * s, cw * s, FIELD * s, 10.0 * s, edge(on, bad));
         Painter::pill(pm, (fx + b) * s, (fy + b) * s, (cw - 2.0 * b) * s, (FIELD - 2.0 * b) * s, (10.0 - b) * s, high);
         // (each as wide as its words want, what's over shared out: equal ones cut the long names)
-        let ws: Vec<f32> = l2.iter().map(|(t, _, _)| p.width_k(crate::i18n::tr(t), 13.0 * s, 5) / s + 16.0).map(|w| w.min(170.0)).collect();
+        let ws: Vec<f32> = l2.iter().map(|(t, _, _)| p.width_k(t, 13.0 * s, 5) / s + 16.0).map(|w| w.min(170.0)).collect();
         let sum: f32 = ws.iter().sum();
         let (more, k0) = ((cw - 8.0 - sum).max(0.0) / l2.len() as f32, ((cw - 8.0) / sum).min(1.0));
         let mut next = fx + 4.0;

@@ -648,21 +648,21 @@ fn paint_keys(p: &mut Painter, pm: &mut PixmapMut, wl: f32, hl: f32, s: f32, st:
 
     // no and yes
     let (bh, by) = (40.0, hl - 58.0 - e);
-    let wide = |p: &mut Painter, t: &str| (p.width(crate::i18n::tr(t), 13.5 * s) / s + 40.0).max(110.0);
+    let wide = |p: &mut Painter, t: &str| (p.width(t, 13.5 * s) / s + 40.0).max(110.0);
     let (nw, yw) = (wide(p, "Don't allow"), wide(p, "Allow"));
     let yx = wl - 20.0 - e - yw;
     let nx = yx - 10.0 - nw;
     let nh = st.mo.to(id("sp-cancel", 0), (st.hover == Some(Hit::Cancel)) as u8 as f32, 140.0, OUT_CUBIC);
     let br = (bh / 2.0_f32).min(r);
     Painter::pill(pm, nx * s, by * s, nw * s, bh * s, br * s, crate::draw::lerp(container, highest, nh));
-    let w = p.width(crate::i18n::tr("Don't allow"), 13.5 * s) / s;
+    let w = p.width("Don't allow", 13.5 * s) / s;
     p.text_k(pm, "Don't allow", (nx + (nw - w) / 2.0) * s, (by + bh / 2.0) * s, 13.5 * s, text, 5);
     hits.push((nx, by, nw, bh, Hit::Cancel));
     let ready = st.keys.as_ref().is_some_and(|k| k.ready());
     let can = st.mo.to(id("sp-can", 0), ready as u8 as f32, 160.0, OUT_CUBIC);
     let yh = st.mo.to(id("sp-share", 0), (st.hover == Some(Hit::Share)) as u8 as f32, 140.0, OUT_CUBIC);
     Painter::pill(pm, yx * s, by * s, yw * s, bh * s, br * s, alpha(crate::draw::lerp(accent, text, yh * 0.15), 0.4 + 0.6 * can));
-    let w = p.width(crate::i18n::tr("Allow"), 13.5 * s) / s;
+    let w = p.width("Allow", 13.5 * s) / s;
     p.text_k(pm, "Allow", (yx + (yw - w) / 2.0) * s, (by + bh / 2.0) * s, 13.5 * s, on_accent, 5);
     if ready { hits.push((yx, by, yw, bh, Hit::Share)); }
     if st.chosen.is_some() { crate::prefs::boxed(pm, yx - 3.0, by - 3.0, yw + 6.0, bh + 6.0, br + 3.0, Color::TRANSPARENT, 2.0, accent, s); }
