@@ -137,8 +137,8 @@ pub fn card(p: &mut Painter, mut pm: Option<&mut PixmapMut>, x: f32, y: f32, w: 
     if l.is_empty() {
         if let Some(pm) = pm {
             crate::prefs::boxed(pm, x, y, w, 48.0, 16.0, crate::prefrail::card(p, high), crate::prefrail::edge(ow), oc, s);
-            let t = p.fit(crate::i18n::tr("Nothing yet. Ctrl+Z anywhere in Settings takes your last change back."), 12.0 * s, 0, (w - 36.0) * s);
-            p.text_k(pm, &t, (x + 18.0) * s, (y + 24.0) * s, 12.0 * s, sub, 0);
+            let t = p.fit("Nothing yet. Ctrl+Z anywhere in Settings takes your last change back.", 12.0 * s, 0, (w - 36.0) * s);
+            crate::i18n::as_it_is(|| { p.text_k(pm, &t, (x + 18.0) * s, (y + 24.0) * s, 12.0 * s, sub, 0); });
         }
         return 48.0;
     }

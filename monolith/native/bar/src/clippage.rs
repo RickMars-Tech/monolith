@@ -441,9 +441,9 @@ fn list(p: &mut Painter, pm: &mut PixmapMut, s: f32, st: &mut State, t: &Tones, 
     let bottom = hl - m;
     top = bar(p, pm, s, st, t, m, top, wl, hits) + 12.0;
     if st.shown.is_empty() {
-        let l = p.fit(crate::i18n::tr("No clip matches"), 14.0 * s, 5, (wl - 2.0 * m) * s);
-        let lw = p.width_k(&l, 14.0 * s, 5);
-        p.text_k(pm, &l, wl / 2.0 * s - lw / 2.0, (top + bottom) / 2.0 * s, 14.0 * s, t.sub, 5);
+        let l = p.fit("No clip matches", 14.0 * s, 5, (wl - 2.0 * m) * s);
+        let lw = crate::i18n::as_it_is(|| p.width_k(&l, 14.0 * s, 5));
+        crate::i18n::as_it_is(|| { p.text_k(pm, &l, wl / 2.0 * s - lw / 2.0, (top + bottom) / 2.0 * s, 14.0 * s, t.sub, 5); });
         (st.max_scroll, st.cards) = (0.0, Vec::new());
         return;
     }
@@ -766,7 +766,7 @@ fn version(p: &mut Painter, pm: &mut PixmapMut, s: f32, st: &State, t: &Tones, r
     let (fx, fw) = (x + g + lead, w - 2.0 * g - lead - bw - 8.0);
     crate::draw::capped(crate::draw::theme_corner(36.0, 8.0) * s, || Painter::pill(pm, fx * s, ly * s, fw * s, 36.0 * s, 18.0 * s, if st.hover == Some(Hit::Words) && !st.wording { crate::draw::lerp(t.highest, t.text, 0.1) } else { t.highest }));
     if st.wording { Painter::ring_plain(pm, fx * s, ly * s, fw * s, 36.0 * s, crate::draw::theme_corner(36.0, 8.0) * s, 1.5 * s, t.accent); }
-    if k.text.is_empty() && !st.wording { let l = p.fit(crate::i18n::tr("Written on the picture, if you like"), 12.5 * s, 0, (fw - 30.0) * s); p.text_k(pm, &l, (fx + 15.0) * s, (ly + 18.0) * s, 12.5 * s, t.sub, 0); } else {
+    if k.text.is_empty() && !st.wording { let l = p.fit("Written on the picture, if you like", 12.5 * s, 0, (fw - 30.0) * s); crate::i18n::as_it_is(|| { p.text_k(pm, &l, (fx + 15.0) * s, (ly + 18.0) * s, 12.5 * s, t.sub, 0); }); } else {
         let e = p.typed_in(pm, crate::draw::mid("typed-clip", 2), &k.text, (fx + 15.0) * s, (ly + 18.0) * s, 12.5 * s, (fw - 34.0) * s, t.text, 0, true);
         if st.wording { Painter::pill(pm, e + s, (ly + 10.0) * s, 1.5 * s, 16.0 * s, 0.0, t.accent); }
     }

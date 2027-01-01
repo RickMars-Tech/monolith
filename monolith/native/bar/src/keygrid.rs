@@ -134,7 +134,7 @@ fn cap_w(p: &mut Painter, t: &str, s: f32) -> f32 { if t == TO { 14.0 } else { (
 /// a key's letters: the arrows bigger, they're drawn small
 fn cap_px(t: &str) -> f32 { if matches!(t, "←" | "→" | "↑" | "↓") { 16.0 } else { 11.5 } }
 /// the word between two sets
-fn or_w(p: &mut Painter, s: f32) -> f32 { p.width(crate::i18n::tr("or"), 11.5 * s) / s + 14.0 }
+fn or_w(p: &mut Painter, s: f32) -> f32 { p.width("or", 11.5 * s) / s + 14.0 }
 
 /// a row's sets: each one's keys, its x from the row's right end (to the left), its line
 fn lay(p: &mut Painter, sub: &str, room: f32, s: f32) -> (Vec<(Vec<String>, f32, usize)>, usize) {
@@ -259,8 +259,8 @@ pub fn paint(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progres
     // ── the side ──
     let sx = pad;
     Painter::pill(&mut pm, sx * s, dy + pad * s, SIDE * s, high * s, 18.0 * s, soft);
-    let title = p.fit(crate::i18n::tr("Keyboard shortcuts"), 14.5 * s, 5, (SIDE - 32.0) * s);
-    p.text_k(&mut pm, &title, (sx + 16.0) * s, dy + (pad + 25.0) * s, 14.5 * s, text, 5);
+    let title = p.fit("Keyboard shortcuts", 14.5 * s, 5, (SIDE - 32.0) * s);
+    crate::i18n::as_it_is(|| { p.text_k(&mut pm, &title, (sx + 16.0) * s, dy + (pad + 25.0) * s, 14.5 * s, text, 5); });
     let (top, foot) = (pad + 46.0, 46.0);
     let ih = item_h(g.secs.len(), high - 46.0 - foot - 8.0);
     let now = g.at(&rows, y);
@@ -294,8 +294,8 @@ pub fn paint(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progres
     let over = v.hover == Some(CAT_BASE + CHANGE);
     Painter::pill(&mut pm, (sx + 8.0) * s, dy + by * s, (SIDE - 16.0) * s, (foot - 8.0) * s, 12.0 * s, if over { cap } else { softer });
     crate::cc::glyph_f(p, &mut pm, "edit", sx + 28.0, dy / s + by + (foot - 8.0) / 2.0, 17.0, accent, s, false);
-    let t = p.fit(crate::i18n::tr("Change your keybinds"), 12.5 * s, 5, (SIDE - 66.0) * s);
-    p.text_k(&mut pm, &t, (sx + 46.0) * s, dy + (by + (foot - 8.0) / 2.0) * s, 12.5 * s, text, 5);
+    let t = p.fit("Change your keybinds", 12.5 * s, 5, (SIDE - 66.0) * s);
+    crate::i18n::as_it_is(|| { p.text_k(&mut pm, &t, (sx + 46.0) * s, dy + (by + (foot - 8.0) / 2.0) * s, 12.5 * s, text, 5); });
     hits.push((sx + 8.0, by, SIDE - 16.0, foot - 8.0, CAT_BASE + CHANGE));
 
     // ── the list ──

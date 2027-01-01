@@ -304,7 +304,7 @@ pub fn sketch(p: &mut Painter, pm: &mut PixmapMut, x0: f32, y0: f32, fw: f32, fh
             let has_stub = part("Stub");
             while has_stub && dy < ty + th { Painter::pill(pm, stub, dy, (2.0 * k).max(1.0), 5.0 * k, 0.0, if band && dy < ty + head { white } else { dark }); dy += 10.0 * k; }
             let px = th * 0.14;
-            p.text_k(pm, crate::i18n::tr("Login"), tx + tw * 0.03, ty + th * 0.31, px, dark, 5);
+            p.text_k(pm, "Login", tx + tw * 0.03, ty + th * 0.31, px, dark, 5);
             if session { let w = p.width_k("Bedrock", px, 5); p.text_k(pm, "Bedrock", stub - tw * 0.04 - w, ty + th * 0.31, px, dark, 5); }
             // the small print: who, the day, the time
             let user = user();

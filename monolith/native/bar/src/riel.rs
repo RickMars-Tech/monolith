@@ -449,8 +449,8 @@ pub fn paint(p: &mut Painter, icons: &mut crate::icons::Icons, canvas: &mut [u8]
     let ha = crate::typed::hint(id, !typed);
     if ha > 0.01 {
         // (longer in another language than the field is wide)
-        let t = p.fit(crate::i18n::tr("Search apps   ·   > run   ·   : emoji   ·   / files"), 15.0 * s, 0, (fx + fw - 26.0) * s - tx);
-        p.text_k(&mut pm, &t, tx, my * s, 15.0 * s, crate::typed::faded(c.dim, ha), 0);
+        let t = p.fit("Search apps   ·   > run   ·   : emoji   ·   / files", 15.0 * s, 0, (fx + fw - 26.0) * s - tx);
+        crate::i18n::as_it_is(|| { p.text_k(&mut pm, &t, tx, my * s, 15.0 * s, crate::typed::faded(c.dim, ha), 0); });
     }
     Painter::pill(&mut pm, end + (1.0 - 3.0 * ha) * s, (my - 10.0) * s, 2.0 * s, 20.0 * s, s, c.accent);
     if lit > 0.02 {
@@ -469,11 +469,11 @@ pub fn paint(p: &mut Painter, icons: &mut crate::icons::Icons, canvas: &mut [u8]
 fn ring_at(p: &mut Painter, icons: &mut crate::icons::Icons, pm: &mut PixmapMut, s: f32, r: &mut Riel, v: &View, (x, y, w, h): (f32, f32, f32, f32), c: &Cols, hits: &mut Vec<(f32, f32, f32, f32, usize)>) {
     crate::prefs::boxed(pm, x, y, w, h, 16.0, crate::draw::lerp(p.colors.card(), c.hi, 0.6), 1.0, c.hair, s);
     let ix = crate::draw::pad_in(16.0, w, h, 14.0);
-    let t = p.fit(crate::i18n::tr("Opened most"), 13.0 * s, 5, (w - 2.0 * ix) * s);
-    p.text_k(pm, &t, (x + ix) * s, (y + ix.max(12.0) + 8.0) * s, 13.0 * s, c.text, 5);
+    let t = p.fit("Opened most", 13.0 * s, 5, (w - 2.0 * ix) * s);
+    crate::i18n::as_it_is(|| { p.text_k(pm, &t, (x + ix) * s, (y + ix.max(12.0) + 8.0) * s, 13.0 * s, c.text, 5); });
     if r.ring.is_empty() {
-        let t = crate::i18n::tr("The apps you open from here gather on this ring").to_string();
-        for (i, l) in crate::prefs::wrap(p, &t, 12.0 * s, (w - 2.0 * ix) * s, 4).iter().enumerate() { p.text_k(pm, l, (x + ix) * s, (y + ix.max(12.0) + 32.0 + i as f32 * 17.0) * s, 12.0 * s, c.dim, 0); }
+        let t = "The apps you open from here gather on this ring".to_string();
+        for (i, l) in crate::prefs::wrap(p, &t, 12.0 * s, (w - 2.0 * ix) * s, 4).iter().enumerate() { crate::i18n::as_it_is(|| { p.text_k(pm, l, (x + ix) * s, (y + ix.max(12.0) + 32.0 + i as f32 * 17.0) * s, 12.0 * s, c.dim, 0); }); }
         return;
     }
     let n = r.ring.len();
@@ -637,8 +637,8 @@ pub fn cards(p: &mut Painter, pm: Option<&mut PixmapMut>, x: f32, y: f32, w: f32
             let room = bw - if sel { 26.0 } else { 0.0 };
             let ink = if sel { on_acc } else { text };
             p.text_k(pm, name, bx * s, ny * s, 13.0 * s, ink, 5);
-            let d = p.fit(crate::i18n::tr(desc), 10.5 * s, 0, room * s);
-            p.text_k(pm, &d, bx * s, (ny + 17.0) * s, 10.5 * s, if sel { faded(on_acc, 0.82) } else { sub }, 0);
+            let d = p.fit(desc, 10.5 * s, 0, room * s);
+            crate::i18n::as_it_is(|| { p.text_k(pm, &d, bx * s, (ny + 17.0) * s, 10.5 * s, if sel { faded(on_acc, 0.82) } else { sub }, 0); });
             if sel { crate::cc::glyph_f(p, pm, "check_circle", bx + bw - 9.0, ny + 8.0, 19.0, accent, s, true); }
         }
         hits.push((cx, y, cw, ch, hit));
