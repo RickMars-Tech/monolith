@@ -317,7 +317,7 @@ pub fn paint(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progres
         p.text_k(pm, &icon("arrow_forward").to_string(), (mx + 13.0 + lw + 6.0) * s, cy * s, 16.0 * s, l.sub, 1);
         hits.push((mx, cy - 15.0, mw, 30.0, Hit::More));
         let t = p.fit("Network", 14.0 * s, 5, (mx - x0 - 44.0) * s);
-        p.text_k(pm, &t, (x0 + 32.0) * s, cy * s, 14.0 * s, text, 5);
+        crate::i18n::as_it_is(|| { p.text_k(pm, &t, (x0 + 32.0) * s, cy * s, 14.0 * s, text, 5); });
     }
     y += HEAD;
 
@@ -429,7 +429,7 @@ pub fn paint(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progres
             left = r - bw - 8.0;
         }
         let t = p.fit(title, 12.0 * s, 5, (left - x).max(0.0) * s);
-        p.text_k(pm, &t, x * s, (y + 20.0) * s, 12.0 * s, alpha(text, dk), 5);
+        crate::i18n::as_it_is(|| { p.text_k(pm, &t, x * s, (y + 20.0) * s, 12.0 * s, alpha(text, dk), 5); });
         // (a row: its icon, its name, a word at its end; bright: in use)
         struct Row { icon: &'static str, name: String, word: String, lock: bool, on: bool, id: Option<String> }
         let rows: Vec<Row> = match tab {
