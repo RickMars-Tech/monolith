@@ -713,14 +713,7 @@ pub fn glass_pane(pm: &mut PixmapMut, x: f32, y: f32, w: f32, h: f32, r: f32) {
     // (part of the Frame's frame: the frame isn't glass, a pane on it had its rim along where they meet)
     if !crate::draw::look().liquid || !crate::joined::stamp().is_empty() { return; }
     if glass_card(pm, x, y, w, h, r, 1.0, None).is_some() { return; }
-    // (no wallpaper to bend yet: the first moment after Liquid glass is picked, while its copy is
-    // made. The pane's own fill is a film (8 %) meant to sit on the glass: alone, with no blur
-    // behind it either (none was asked for under an opaque style), the menu was all but missing.
-    // Frosted glass of its own colour till then)
-    if !crate::draw::blur_on() {
-        let shade = LOADING_SHADE.with(|c| c.get());
-        crate::draw::Painter::pill_plain(pm, x, y, w, h, r, shade);
-    }
+    // (no wallpaper to bend yet: the frame is already painted; an extra opaque shade would block blur)
     glass(pm, x, y, w, h, r, 0.5);
 }
 
