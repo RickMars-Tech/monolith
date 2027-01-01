@@ -392,9 +392,9 @@ pub fn logos(p: &mut Painter, mut pm: Option<&mut PixmapMut>, x: f32, y: f32, w:
                 crate::prefs::boxed(pm, cx, cy, tw, th, 12.0, t.fill(high, highest, highest), 1.0, crate::draw::rim(faint(text), high), s);
                 if let Some(pic) = &pic { crate::draw::blit_over(pm, pic, ((cx + (tw - 36.0) / 2.0) * s).round() as i32, ((cy + 11.0) * s).round() as i32, None); }
                 let px = 11.0 * s;
-                let shown = p.fit(&crate::i18n::tr(name), px, 0, (tw - 10.0) * s);
-                let lw = p.width_k(&shown, px, 0);
-                p.text_k(pm, &shown, cx * s + (tw * s - lw) / 2.0, (cy + 60.0) * s, px, crate::draw::lerp(sub, text, t.k), 0);
+                let shown = p.fit(name, px, 0, (tw - 10.0) * s);
+                let lw = crate::i18n::as_it_is(|| p.width_k(&shown, px, 0));
+                crate::i18n::as_it_is(|| { p.text_k(pm, &shown, cx * s + (tw * s - lw) / 2.0, (cy + 60.0) * s, px, crate::draw::lerp(sub, text, t.k), 0); });
             });
         }
         hits.push((cx, cy, tw, th, hit));

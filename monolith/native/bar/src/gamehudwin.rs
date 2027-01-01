@@ -201,15 +201,15 @@ impl App {
                 draw::Painter::outlined_plain(&mut pm, s, at.1 + s, cw - 2.0 * s, ch - 2.0 * s, 10.0 * s, tint, 2.0 * s, accent);
                 let y = (if over { 4.0 } else { w.size.1 as f32 + 6.0 }) * s;
                 draw::Painter::pill(&mut pm, 0.0, y, STRIP_W as f32 * s, 34.0 * s, 12.0 * s, gamehud::backing(p, 1.0));
-                let words = p.fit(crate::i18n::tr("Drag it anywhere"), 12.0 * s, 0, 138.0 * s);
-                p.text_k(&mut pm, &words, 12.0 * s, y + 17.0 * s, 12.0 * s, p.colors.text, 0);
+                let words = p.fit("Drag it anywhere", 12.0 * s, 0, 138.0 * s);
+                crate::i18n::as_it_is(|| { p.text_k(&mut pm, &words, 12.0 * s, y + 17.0 * s, 12.0 * s, p.colors.text, 0); });
                 let b = Win::done(over, w.size.1);
                 let fill = if w.over_done { draw::lerp(accent, p.colors.text, 0.15) } else { accent };
                 draw::Painter::pill(&mut pm, b[0] * s, b[1] * s, b[2] * s, b[3] * s, 9.0 * s, fill);
                 let on = p.colors.m("on_primary", (0, 0, 0), 1.0);
-                let t = p.fit(crate::i18n::tr("Done"), 12.0 * s, 5, (b[2] - 8.0) * s);
-                let tw = p.width_k(&t, 12.0 * s, 5);
-                p.text_k(&mut pm, &t, b[0] * s + (b[2] * s - tw) / 2.0, (b[1] + b[3] / 2.0) * s, 12.0 * s, on, 5);
+                let t = p.fit("Done", 12.0 * s, 5, (b[2] - 8.0) * s);
+                let tw = crate::i18n::as_it_is(|| p.width_k(&t, 12.0 * s, 5));
+                crate::i18n::as_it_is(|| { p.text_k(&mut pm, &t, b[0] * s + (b[2] * s - tw) / 2.0, (b[1] + b[3] / 2.0) * s, 12.0 * s, on, 5); });
             }
         }
         let sf = w.layer.wl_surface().clone();

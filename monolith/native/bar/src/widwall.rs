@@ -734,7 +734,7 @@ impl Wall {
         }
     }
     fn tape(&mut self, p: &mut Painter, m: &mut Motion, pal: Pal, s: f32, t: &str) -> Option<Arc<Pixmap>> {
-        let w = p.width_k(crate::i18n::tr(t), 13.0 * s, 5) / s + 40.0;
+        let w = p.width_k(t, 13.0 * s, 5) / s + 40.0;
         let t = t.to_string();
         self.pic(format!("tape {t}"), p, m, pal, s, w, 30.0, move |ui| {
             // (torn at its ends)

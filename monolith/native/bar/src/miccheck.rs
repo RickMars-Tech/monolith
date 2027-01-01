@@ -157,7 +157,7 @@ pub fn card(p: &mut crate::draw::Painter, pm: Option<&mut PixmapMut>, x: f32, y:
         Now::Done(v, f) => { let (t, l) = words(*v, f.is_some()); let l = if MUTED.load(std::sync::atomic::Ordering::Relaxed) && matches!(v, Verdict::Good) { "It works, but it's muted: nobody hears you until you unmute it" } else { l }; (if *v == Verdict::Good { "check_circle" } else { "mic" }, if *v == Verdict::Good { accent } else { danger }, t, l) }
     };
     crate::cc::glyph_f(p, pm, ic, x + 30.0, y + H / 2.0, 24.0, col, s, *&matches!(n, Now::Done(Verdict::Good, _)));
-    let label = tr(match &n { Now::Idle => "Check", Now::Listening(..) => "Listening…", Now::Done(_, Some(_)) => "Fix it", _ => "Check again" });
+    let label = match &n { Now::Idle => "Check", Now::Listening(..) => "Listening…", Now::Done(_, Some(_)) => "Fix it", _ => "Check again" };
     let lw = p.width_k(label, 13.0 * s, 5) / s;
     let bw = (lw + 32.0).max(96.0);
     let (bx, by) = (x + w - 14.0 - bw, y + (H - 40.0) / 2.0);
@@ -167,14 +167,14 @@ pub fn card(p: &mut crate::draw::Painter, pm: Option<&mut PixmapMut>, x: f32, y:
     Painter::pill(pm, bx * s, by * s, bw * s, 40.0 * s, 10.0 * s, if first { accent } else if st.hover.as_ref() == Some(&hit) && !busy { crate::draw::lerp(highest, text, 0.12) } else { highest });
     p.text_k(pm, label, (bx + (bw - lw) / 2.0) * s, (by + 20.0) * s, 13.0 * s, if first { on_accent } else if busy { sub } else { text }, 5);
     let (tx, room) = (x + 58.0, bx - 14.0 - x - 58.0);
-    p.text_k(pm, tr(title), tx * s, (y + 24.0) * s, 13.0 * s, text, 5);
+    p.text_k(pm, title, tx * s, (y + 24.0) * s, 13.0 * s, text, 5);
     if let Now::Listening(k, l) = n {
         // how loud it is now, and how much of the three seconds is gone
         let bar = |pm: &mut PixmapMut, yy: f32, h: f32, k: f32, c| { Painter::pill(pm, tx * s, yy * s, room * s, h * s, h / 2.0 * s, highest); if k > 0.0 { Painter::pill(pm, tx * s, yy * s, (room * k).max(h) * s, h * s, h / 2.0 * s, c); } };
         bar(pm, y + 38.0, 8.0, ((l + 60.0) / 60.0).clamp(0.0, 1.0), if l > -6.0 { danger } else { accent });
         bar(pm, y + 54.0, 3.0, k, sub);
     } else {
-        for (i, l) in crate::prefs::wrap(p, tr(line), 11.0 * s, room * s, 2).iter().enumerate() { p.text_k(pm, l, tx * s, (y + 42.0 + i as f32 * 14.0) * s, 11.0 * s, sub, 0); }
+        for (i, l) in crate::prefs::wrap(p, tr(line), 11.0 * s, room * s, 2).iter().enumerate() { crate::i18n::as_it_is(|| { p.text_k(pm, l, tx * s, (y + 42.0 + i as f32 * 14.0) * s, 11.0 * s, sub, 0); }); }
     }
     if !busy { hits.push((bx, by, bw, 40.0, hit)); }
     H
