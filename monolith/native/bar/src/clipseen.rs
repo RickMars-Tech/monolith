@@ -138,7 +138,7 @@ pub fn cards(p: &mut Painter, pm: Option<&mut PixmapMut>, x: f32, y: f32, w: f32
         if l.looked.is_some() {
             crate::cc::glyph_f(p, pm, "movie", x + 30.0, y + H / 2.0, 22.0, sub, s, false);
             let t = p.fit(crate::i18n::tr("No clips yet. The ones you save show here, and play when you point at them"), 11.5 * s, 0, (w - 72.0) * s);
-            p.text_k(pm, &t, (x + 58.0) * s, (y + H / 2.0) * s, 11.5 * s, sub, 0);
+            crate::i18n::as_it_is(|| { p.text_k(pm, &t, (x + 58.0) * s, (y + H / 2.0) * s, 11.5 * s, sub, 0); });
         }
         return H;
     }

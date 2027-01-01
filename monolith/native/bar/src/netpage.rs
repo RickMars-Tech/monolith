@@ -542,8 +542,8 @@ fn on_now(p: &mut Painter, pm: &mut PixmapMut, (x, y, w): (f32, f32, f32), s: f3
     let tw = p.width_k(&t, 13.0 * s, 5) / s;
     p.text_k(pm, &t, (rx - tw / 2.0) * s, mid * s, 13.0 * s, text, 5);
     let qx = rx + d / 2.0 + 11.0;
-    let t = cut(p, crate::i18n::tr(quality(n.strength)), 12.5 * s, 5, 74.0 * s);
-    p.text_k(pm, &t, qx * s, (mid - 20.0) * s, 12.5 * s, text, 5);
+    let t = cut(p, quality(n.strength), 12.5 * s, 5, 74.0 * s);
+    crate::i18n::as_it_is(|| { p.text_k(pm, &t, qx * s, (mid - 20.0) * s, 12.5 * s, text, 5); });
     strength(pm, qx, mid + 7.0, n.strength, s, accent, control);
     p.text_k(pm, &dbm(n.strength), qx * s, (mid + 21.0) * s, 9.5 * s, sub, 0);
     // how quick the internet answers
@@ -736,7 +736,8 @@ fn bubble(p: &mut Painter, pm: &mut PixmapMut, x: f32, y: f32, size: f32, ic: &s
 }
 
 pub(crate) fn cut(p: &mut Painter, t: &str, px: f32, k: u8, room: f32) -> String {
-    let mut x = t.to_string();
+    let t = if k == 1 || k == 2 { t.to_string() } else { crate::i18n::drawn(t).to_string() };
+    let mut x = t;
     if p.width_k(&x, px, k) <= room { return x; }
     while p.width_k(&format!("{x}…"), px, k) > room && x.chars().count() > 1 { x.pop(); }
     format!("{x}…")
@@ -764,7 +765,7 @@ fn hotspot_card(p: &mut Painter, pm: &mut PixmapMut, x: f32, y: f32, w: f32, s: 
     let label = tr("Install");
     let bw = if get { p.width_k(label, 13.0 * s, 5) / s + 32.0 } else { 0.0 };
     let room = (w - 58.0 - 12.0 - 52.0 - 10.0 - if get { bw + 8.0 } else { 0.0 }) * s;
-    p.text_k(pm, tr("Hotspot"), (x + 58.0) * s, (y + 19.0) * s, 13.0 * s, text, 5);
+    p.text_k(pm, "Hotspot", (x + 58.0) * s, (y + 19.0) * s, 13.0 * s, text, 5);
     let t = cut(p, &say, 11.0 * s, 0, room);
     p.text_k(pm, &t, (x + 58.0) * s, (y + 37.0) * s, 11.0 * s, if trouble.is_some() && !busy { danger } else { sub }, 0);
     let tx = x + w - 12.0 - 52.0;
@@ -806,18 +807,17 @@ fn hotspot_card(p: &mut Painter, pm: &mut PixmapMut, x: f32, y: f32, w: f32, s: 
     let (ix, iw) = (cx + CODE + 18.0, w - 14.0 - CODE - 18.0 - 14.0);
     for (i, (k, v)) in [("Name", h.ssid.clone()), ("Password", if private { "••••••••".into() } else { h.psk.clone() })].into_iter().enumerate() {
         let ky = cy + 12.0 + i as f32 * 44.0;
-        p.text_k(pm, tr(k), ix * s, ky * s, 11.0 * s, sub, 0);
+        p.text_k(pm, k, ix * s, ky * s, 11.0 * s, sub, 0);
         let v = cut(p, &v, 15.0 * s, 5, iw * s);
-        p.text_k(pm, &v, ix * s, (ky + 18.0) * s, 15.0 * s, text, 5);
+        crate::i18n::as_it_is(|| { p.text_k(pm, &v, ix * s, (ky + 18.0) * s, 15.0 * s, text, 5); });
     }
-    let hint = cut(p, tr("A phone's camera joins by the code"), 11.0 * s, 0, iw * s);
-    p.text_k(pm, &hint, ix * s, (cy + 100.0) * s, 11.0 * s, sub, 0);
-    let label = tr("New password");
-    let bw = p.width_k(label, 13.0 * s, 5) / s + 24.0 + 32.0;
+    let hint = cut(p, "A phone's camera joins by the code", 11.0 * s, 0, iw * s);
+    crate::i18n::as_it_is(|| { p.text_k(pm, &hint, ix * s, (cy + 100.0) * s, 11.0 * s, sub, 0); });
+    let bw = p.width_k("New password", 13.0 * s, 5) / s + 24.0 + 32.0;
     let by = cy + CODE - 40.0;
     Painter::pill(pm, ix * s, by * s, bw * s, 40.0 * s, 10.0 * s, if hover == Some(&Hit::HotNew) { high } else { control });
     glyph(p, pm, "refresh", ix + 16.0 + 9.0, by + 20.0, 18.0, text, s);
-    p.text_k(pm, label, (ix + 16.0 + 24.0) * s, (by + 20.0) * s, 13.0 * s, text, 5);
+    p.text_k(pm, "New password", (ix + 16.0 + 24.0) * s, (by + 20.0) * s, 13.0 * s, text, 5);
     if !busy { hits.push((ix, by, bw, 40.0, Hit::HotNew)); }
     rh
 }
