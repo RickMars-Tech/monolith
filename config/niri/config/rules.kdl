@@ -1,6 +1,13 @@
 // Window rules
 // Part of Monolith's niri setup (included from ../config.kdl).
 
+// Monolith's wallpaper as the overview backdrop (fixes the workspace-switch flicker
+// and shows the wallpaper in overview instead of a solid color).
+layer-rule {
+    match namespace="^monolith-native-wallpaper$"
+    place-within-backdrop true
+}
+
 window-rule {
     geometry-corner-radius 8
     clip-to-geometry true

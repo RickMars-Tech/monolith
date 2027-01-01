@@ -10,6 +10,8 @@ gestures {
 
 layout {
     gaps 10
+    // (transparent so the backdrop wallpaper shows; wallpaper is placed in backdrop via rules.kdl)
+    background-color "transparent"
 
     preset-column-widths {
         proportion 0.33333
