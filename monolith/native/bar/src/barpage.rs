@@ -385,7 +385,7 @@ fn chip_label(id: &str) -> String {
     let name = crate::i18n::tr(mod_name(id).0).to_string();
     match copy_of(id) { 1 => name, n => format!("{name} {n}") }
 }
-fn chip_w(p: &mut Painter, id: &str, s: f32) -> f32 { p.width(&chip_label(id), 12.0 * s) / s + 17.0 + 6.0 + 24.0 }
+fn chip_w(p: &mut Painter, id: &str, s: f32) -> f32 { crate::i18n::as_it_is(|| p.width(&chip_label(id), 12.0 * s)) / s + 17.0 + 6.0 + 24.0 }
 
 /// chips laid out in rows inside `w`: their places (from 0, 0), and how tall the rows are
 fn flow(widths: &[f32], w: f32, gap: f32, row_h: f32) -> (Vec<(f32, f32)>, f32) {
@@ -799,8 +799,8 @@ fn zone_chips(p: &mut Painter, mut pm: Option<&mut PixmapMut>, b: &ZBox, list: &
             let base = if all { t.control } else { t.high };
             edged(pm, cx, cy, cw, 36.0, 10.0, alpha(crate::draw::lerp(base, crate::draw::lerp(t.high, t.text, 0.08), hk), a), 1.0, alpha(t.ring, a), s);
             glyph_f(p, pm, mod_name(id).1, cx + 12.0 + 8.5, cy + 18.0, 17.0, alpha(t.accent, a), s, false);
-            let label = p.fit(&chip_label(id), 12.0 * s, 0, (cw - 12.0 - 23.0 - 10.0) * s);
-            p.text_k(pm, &label, (cx + 12.0 + 23.0) * s, (cy + 18.0) * s, 12.0 * s, alpha(t.text, a), 0);
+            let label = crate::i18n::as_it_is(|| p.fit(&chip_label(id), 12.0 * s, 0, (cw - 12.0 - 23.0 - 10.0) * s));
+            crate::i18n::as_it_is(|| { p.text_k(pm, &label, (cx + 12.0 + 23.0) * s, (cy + 18.0) * s, 12.0 * s, alpha(t.text, a), 0); });
         }
         hits.push((cx, cy, cw, 36.0, hit));
     }
