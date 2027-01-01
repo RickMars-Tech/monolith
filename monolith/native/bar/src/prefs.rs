@@ -242,6 +242,7 @@ pub static CUSTOM: &[Row] = &[
     Row { page: "Effects", key: "theme.transparency", def: Lit::B(true), icon: "opacity", title: "Transparency", desc: "Panels let the wallpaper show through", ctl: Ctl::Toggle, show: Show::Always },
     Row { page: "Effects", key: "theme.panelOpacity", def: Lit::N(1.0), icon: "opacity", title: "Panel opacity", desc: "How solid the bar, menus, dock and pop-ups are. Below 100 % you see through them", ctl: Ctl::Number { from: 0.2, to: 1.0, step: 0.05, scale: 1.0, unit: "%", zero: "" }, show: Show::Not("theme.transparency", Lit::B(true), Lit::B(false)) },
     Row { page: "Effects", key: "theme.blur", def: Lit::B(false), icon: "blur_on", title: "Blur behind panels", desc: "The wallpaper and windows blurred behind menus and the bar", ctl: Ctl::Toggle, show: Show::Not("theme.transparency", Lit::B(true), Lit::B(false)) },
+    Row { page: "Effects", key: "niri-blur-xray", def: Lit::B(true), icon: "blur_circular", title: "Xray blur (wallpaper only)", desc: "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (frosted glass, Niri only, experimental; can flicker during animations/drag)", ctl: Ctl::Toggle, show: Show::All(&[Show::Niri, Show::Not("theme.blur", Lit::B(true), Lit::B(false))]) },
     Row { page: "Effects", key: "theme.blurOverFullscreen", def: Lit::B(true), icon: "fullscreen", title: "Blur over fullscreen apps", desc: "Menus keep their blur over an app in fullscreen. Off: no blur there (lighter on a slow GPU). Never in Game mode", ctl: Ctl::Toggle, show: Show::All(&[Show::Not("theme.transparency", Lit::B(true), Lit::B(false)), Show::Is("theme.blur", Lit::B(false), Lit::B(true))]) },
     Row { page: "Effects", key: "theme.blurStrength", def: Lit::N(3.0), icon: "deblur", title: "Blur strength", desc: "1 is a light haze, 8 is very soft", ctl: Ctl::Number { from: 1.0, to: 8.0, step: 1.0, scale: 1.0, unit: "", zero: "" }, show: Show::All(&[Show::Not("theme.transparency", Lit::B(true), Lit::B(false)), Show::Is("theme.blur", Lit::B(false), Lit::B(true))]) },
     Row { page: "Effects", key: "theme.material", def: Lit::S(""), icon: "texture", title: "Material", desc: "A texture under the panels", ctl: Ctl::Choice(&[(Lit::S(""), "The style's own"), (Lit::S("none"), "None (flat)"), (Lit::S("concrete"), "Concrete"), (Lit::S("paper"), "Paper"), (Lit::S("steel"), "Brushed steel"), (Lit::S("lacquer"), "Black lacquer")]), show: Show::Always },
@@ -1796,6 +1797,7 @@ pub fn value(v: &Value, niri: &serde_json::Map<String, Value>, r: &Row) -> Value
     if let Some(b) = r.key.strip_prefix("niri-on:") { return has(&format!("{b}|on")).into(); }
     if let Some(b) = r.key.strip_prefix("niri-off:") { return (!has(&format!("{b}|off"))).into(); }
     if let Some(b) = r.key.strip_prefix("niri-flat:") { return (raw(&format!("{b}|accel-profile")).as_deref() == Some("flat")).into(); }
+    if r.key == "niri-blur-xray" { return (crate::settings::get("theme.blurXray").as_bool() != Some(false)).into(); }
     match r.key {
         // (on only when panels are see-through: it was on by default with the panels at full
         // opacity, so it showed on with nothing see-through, and switching it off changed nothing)
@@ -2268,8 +2270,49 @@ pub fn niri_read(specs: &[String]) -> serde_json::Map<String, Value> {
         .stderr(std::process::Stdio::null()).output().ok().and_then(|o| serde_json::from_slice::<Value>(&o.stdout).ok()).and_then(|v| v.as_object().cloned()).unwrap_or_default()
 }
 
-/// a niri row written into niri's config (niri reads it again by itself)
+fn niri_blur_xray(on: bool) -> bool {
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
+    let mut ok = false;
+    for p in [home.join(".config/niri/config/rules.kdl"), home.join(".config/niri/rules.kdl")] {
+        let Ok(t) = std::fs::read_to_string(&p) else { continue };
+        let mut out = String::new();
+        let mut changed = false;
+        let mut in_be = false;
+        let mut saw = false;
+        for line in t.lines() {
+            let trim = line.trim();
+            if trim.starts_with("background-effect") { in_be = true; saw = false; out.push_str(line); out.push('\n'); continue; }
+            if in_be && trim.starts_with('}') {
+                if !saw && !on {
+                    let indent: String = line.chars().take_while(|c| c.is_whitespace()).collect();
+                    out.push_str(&format!("{indent}    xray false\n"));
+                    changed = true;
+                }
+                in_be = false;
+            }
+            if in_be && trim.starts_with("xray ") {
+                saw = true;
+                let want = if on { "xray true" } else { "xray false" };
+                if trim != want {
+                    let indent: String = line.chars().take_while(|c| c.is_whitespace()).collect();
+                    out.push_str(&format!("{indent}{want}\n"));
+                    changed = true;
+                } else { out.push_str(line); out.push('\n'); }
+                continue;
+            }
+            out.push_str(line); out.push('\n');
+        }
+        if changed { ok = std::fs::write(&p, out).is_ok() || ok; } else { ok = true; }
+    }
+    ok
+}
+
 pub fn niri_write(key: &str, val: &Value) -> bool {
+    if key == "niri-blur-xray" {
+        let on = val.as_bool() != Some(false);
+        crate::settings::write("theme.blurXray", Value::Bool(on));
+        return niri_blur_xray(on);
+    }
     crate::places::follow(key);
     outputs_forget();
     if crate::hypr::here() { return hypr_write(key, val); }

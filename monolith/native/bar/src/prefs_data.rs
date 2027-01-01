@@ -351,6 +351,7 @@ pub static INDEX: &[(&str, &str, &str)] = &[
     ("Effects", "Transparency", ""),
     ("Effects", "Panel opacity", "How solid the bar, menus, dock and pop-ups are. Below 100 % you see through them"),
     ("Effects", "Blur behind panels", ""),
+    ("Effects", "Xray blur (wallpaper only)", "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (frosted glass, Niri only, experimental; can flicker during animations/drag)"),
     ("Effects", "Blur over fullscreen apps", "Menus keep their blur over an app in fullscreen. Off: no blur there (lighter on a slow GPU). Never in Game mode"),
     ("Effects", "Blur strength", "1 is a light haze, 8 is very soft"),
     ("Effects", "Material", ""),
