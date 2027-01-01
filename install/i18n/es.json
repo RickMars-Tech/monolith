@@ -272,4 +272,7 @@
  "Monolith couldn't be set up on {} (what went wrong is above). To try again: {}": "Monolith no se pudo instalar en {} (lo que falló está arriba). Para volver a intentarlo: {}",
  "Monolith is running again here, on {}.": "Monolith vuelve a funcionar aquí, en {}.",
  "Your settings from before are in {}. To have them back: Settings → Profiles → Bring back from a file, and pick next.json there.": "Tu configuración anterior está en {}. Para recuperarla: Ajustes → Perfiles → Restaurar desde un archivo, y elige allí next.json."
+,
+  "Xray blur (wallpaper only)": "Desenfoque Xray (solo fondo)",
+  "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (frosted glass, Niri only, experimental; can flicker during animations/drag)": "Activado: el desenfoque usa solo el fondo (más rápido). Desactivado: también desenfoca las ventanas detrás de los paneles (cristal esmerilado, solo Niri, experimental; puede parpadear durante animaciones/arrastre)",
 }
