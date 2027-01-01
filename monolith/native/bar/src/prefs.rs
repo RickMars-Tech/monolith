@@ -2273,6 +2273,8 @@ pub fn niri_read(specs: &[String]) -> serde_json::Map<String, Value> {
 fn niri_blur_xray(on: bool) -> bool {
     let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
     let mut ok = false;
+    let mark = "// monolith-xray";
+    let block = "\n// monolith-xray\nwindow-rule {\n    background-effect { xray false; }\n}\nlayer-rule {\n    background-effect { xray false; }\n}\n";
     for p in [home.join(".config/niri/config/rules.kdl"), home.join(".config/niri/rules.kdl")] {
         let Ok(t) = std::fs::read_to_string(&p) else { continue };
         let mut out = String::new();
@@ -2302,7 +2304,14 @@ fn niri_blur_xray(on: bool) -> bool {
             }
             out.push_str(line); out.push('\n');
         }
-        if changed { ok = std::fs::write(&p, out).is_ok() || ok; } else { ok = true; }
+        let mut out2 = out;
+        if on {
+            if let Some(i) = out2.find(mark) { out2.truncate(i); changed = true; }
+        } else if !out2.contains(mark) {
+            out2.push_str(block);
+            changed = true;
+        }
+        if changed { ok = std::fs::write(&p, out2.trim_end().to_string() + "\n").is_ok() || ok; } else { ok = true; }
     }
     ok
 }
