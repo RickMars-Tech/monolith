@@ -34,7 +34,6 @@ pub fn paint(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, current
     let tw = (wf - 8.0) / n;
     let mut out = Vec::new();
     for (i, (page, name, icon)) in PAGES.iter().enumerate() {
-        let name = crate::i18n::tr(name);
         let x = 4.0 + i as f32 * tw;
         let on = *page == current;
         if on { Painter::pill(&mut pm, x * s, 4.0 * s, tw * s, (hf - 8.0) * s, (hf / 2.0 - 4.0) * s, sel); }
