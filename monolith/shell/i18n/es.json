@@ -6138,5 +6138,9 @@
  "\"Last to log in\", \"Click to switch\"": "«El último en entrar», «Pulsa para cambiar»",
  "\"Where to?\", across the top": "«¿Adónde?», en la parte de arriba",
  "How many workspaces each screen keeps. They're always there, even when empty, and go back to their screen when it's turned off and on. 0: as many as you use (they come and go).": "Cuántos espacios de trabajo conserva cada pantalla. Están siempre ahí, aunque estén vacíos, y vuelven a su pantalla cuando se apaga y se enciende. 0: tantos como uses (van y vienen).",
- "Monolith's own shortcuts, as they came, in place of yours. A copy of yours is kept for Undo.": "Los atajos propios de Monolith, tal como venían, en lugar de los tuyos. Se guarda una copia de los tuyos para Deshacer."
+ "Monolith's own shortcuts, as they came, in place of yours. A copy of yours is kept for Undo.": "Los atajos propios de Monolith, tal como venían, en lugar de los tuyos. Se guarda una copia de los tuyos para Deshacer.",
+ "Xray blur (wallpaper only)": "Desenfoque Xray (solo fondo)",
+ "On: blur uses the wallpaper (faster). Off: blur also blurs windows behind panels (Niri/Hyprland, experimental; can flicker during animations/drag)": "Activado: el desenfoque usa solo el fondo (más rápido). Desactivado: también desenfoca las ventanas detrás de los paneles (Niri/Hyprland, experimental; puede parpadear durante animaciones/arrastre)",
+ "Wallpaper in overview backdrop": "Fondo en el backdrop del overview",
+ "Show the current wallpaper behind Niri's overview (also fixes overview workspace-switch flicker)": "Muestra el fondo actual detrás del overview de Niri (también corrige el parpadeo al cambiar de espacio en el overview)"
 }
