@@ -177,6 +177,10 @@ impl<BackendData: Backend> CompositorHandler for AnvilState<BackendData> {
         // picture (a dmabuf's fence, a syncobj point) or its time came (commit-timing). Those
         // later ones come from no client request, so they say so here (crate::redraw))
         crate::redraw::dirty();
+        // (and the screen that shows it may draw it at once: crate::redraw::early)
+        if let Some(o) = with_states(surface, |states| smithay::desktop::utils::surface_primary_scanout_output(surface, states)) {
+            crate::redraw::fresh(&o);
+        }
         // (a new picture in it: read before the handler takes it. Only while the frame rate is asked for)
         let drew = self.wm.ipc.frames.on()
             && with_states(surface, |states| {
@@ -295,6 +299,15 @@ impl<BackendData: Backend> AnvilState<BackendData> {
             states.data_map.insert_if_missing_threadsafe(|| LayerShown(std::sync::atomic::AtomicBool::new(false)));
             states.data_map.get::<LayerShown>().map(|f| f.0.swap(has, std::sync::atomic::Ordering::Relaxed)).unwrap_or(true)
         });
+        // (come or gone: its animation, moves.rs)
+        if has != was {
+            let found = self.space.outputs().find_map(|o| layer_map_for_output(o).layer_for_surface(surface, WindowSurfaceType::TOPLEVEL).cloned().map(|l| (o.clone(), l)));
+            match found {
+                Some((_, l)) if has => crate::moves::came(&l),
+                Some((o, l)) => crate::moves::gone(&o, &l),
+                None => {}
+            }
+        }
         if !has || was || self.is_locked() {
             return;
         }
@@ -341,6 +354,8 @@ impl<BackendData: Backend> WlrLayerShellHandler for AnvilState<BackendData> {
     }
 
     fn layer_destroyed(&mut self, surface: WlrLayerSurface) {
+        // (what's left of it goes its way: moves.rs)
+        let on = self.space.outputs().find(|o| layer_map_for_output(o).layers().any(|l| l.layer_surface() == &surface)).cloned();
         if let Some((mut map, layer)) = self.space.outputs().find_map(|o| {
             let map = layer_map_for_output(o);
             let layer = map
@@ -350,6 +365,8 @@ impl<BackendData: Backend> WlrLayerShellHandler for AnvilState<BackendData> {
             layer.map(|layer| (map, layer))
         }) {
             map.unmap_layer(&layer);
+            drop(map);
+            if let Some(o) = on { crate::moves::gone(&o, &layer); }
         }
     }
 }

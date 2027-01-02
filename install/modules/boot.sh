@@ -178,7 +178,12 @@ boot_begin() {   # images|menu. 2: no room for the copies
     sudo mkdir -p "$BOOT_KEEP" || return 1
     BOOT_WAS_THEME="$(boot_theme_now)"
     boot_undo_files "$1" | awk 'NF && !seen[$0]++' | boot_root sh -c '
-        u="$1"; t="$2"; umask 077; rm -rf "$u"; mkdir -p "$u" || exit 1
+        u="$1"; t="$2"; umask 077
+        # (left from a time that was cut short, or that could not put them back: they may be the only good
+        # ones, and what is there now is copied next. They were deleted here)
+        if [ -f "$u/list" ]; then k="$u-$(date +%Y%m%d-%H%M%S)"; mv "$u" "$k" || exit 1
+            echo "The last time this did not come to its end. The copies of your start-up files from before it are kept in $k until a new start-up image is made." >&2; fi
+        rm -rf "$u"; mkdir -p "$u" || exit 1
         cat > "$u/files"; mb=0
         while IFS= read -r f; do [ -f "$f" ] && mb=$((mb + $(wc -c < "$f") / 1048576 + 1)); done < "$u/files"
         free="$(df -Pm "$u" | awk "NR == 2 { print \$4 }")"; [ -z "$free" ] || [ "$free" -gt $((mb + 50)) ] || { rm -rf "$u"; exit 2; }
@@ -189,8 +194,9 @@ boot_begin() {   # images|menu. 2: no room for the copies
         touch "$u/stamp"; sync; mv "$u/new" "$u/list"' _ "$BOOT_BACK" "$BOOT_THEME" || { local r=$?; sudo rm -rf "$BOOT_BACK"; return $r; }
     BOOT_OPEN=true
 }
-boot_end() { BOOT_OPEN=false; sudo rm -rf "$BOOT_BACK"; }
-boot_cut_short() { [ -d "$BOOT_BACK" ]; }   # the last time never came to its end (the power went, say)
+# done. (copies kept from a time before that was cut short: gone too, once there's a new image)
+boot_end() { BOOT_OPEN=false; if boot_image_made; then boot_root sh -c 'rm -rf "$1"-[0-9]*' _ "$BOOT_BACK"; fi; sudo rm -rf "$BOOT_BACK"; }
+boot_cut_short() { local d; for d in "$BOOT_BACK" "$BOOT_BACK"-[0-9]*; do [ -d "$d" ] && return 0; done; return 1; }   # the last time never came to its end (the power went, say)
 # everything as it was. "boot": only what this computer starts from
 boot_back() {
     [ "${BOOT_OPEN:-false}" = true ] || return 0
@@ -216,7 +222,7 @@ boot_back() {
         fi
     fi
     # (the copies stay when one couldn't be put back)
-    if $ok; then boot_end; else BOOT_OPEN=false; return 1; fi
+    if $ok; then BOOT_OPEN=false; sudo rm -rf "$BOOT_BACK"; else BOOT_OPEN=false; return 1; fi
 }
 # what was signed is signed again: nothing without its signature, none older than its file, none left from before
 boot_signed_again() {
@@ -611,6 +617,41 @@ boot_hook_add() {
 }
 # the settings whose images still come without it (none: all good)
 boot_hook_left() { local l; local -a f; boot_hook_sets | while IFS= read -r l; do IFS=$'\t' read -ra f <<< "$l"; case "$(boot_hooks_in "${f[@]}")" in *" plymouth "*) ;; *) echo "${f[0]}" ;; esac; done; }
+
+# ── modules asked for by name (MODULES) that a newer kernel no longer has ──
+# crc32c-intel most of all: Calamares (Manjaro's installer, and others') writes it there on an Intel
+# computer with Btrfs, and newer kernels (6.18 in the report) no longer have it as a module. mkinitcpio makes the
+# image all the same but ends with an error, so everything was put back (#140). A "?" behind the name is
+# mkinitcpio's own word for "only where it's there": an older kernel keeps it. Only for these: any other
+# one missing (a graphics driver that wasn't built, say) is for its owner to know of
+BOOT_GONE="crc32c-intel crc32-pclmul crct10dif-pclmul"
+boot_kernels() { local d; for d in "${BOOT_MODULES:-/usr/lib/modules}"/*/; do [ -d "$d/kernel" ] && basename "$d"; done; }
+boot_modules_in() { env -i PATH="$BOOT_PATH" bash -c 'for f; do . "$f"; done >/dev/null 2>&1; printf "%s\n" ${MODULES[*]}' _ "$@" 2>/dev/null; }
+# those asked for that a kernel here doesn't have: "KERNEL MODULE", one a line
+boot_modules_missing() {
+    local l k m; local -a f; boot_hook_sets | while IFS= read -r l; do IFS=$'\t' read -ra f <<< "$l"
+        boot_modules_in "${f[@]}" | while IFS= read -r m; do case "$m" in "" | *\?) continue ;; esac
+            for k in $(boot_kernels); do modinfo -k "$k" "$m" >/dev/null 2>&1 || echo "$k $m"; done; done; done | awk '!seen[$0]++'
+}
+boot_modules_text() {   # a config with "?" behind each of those (on stdin). MODULES may go over several lines
+    awk -v gone="$BOOT_GONE" -v sq="'" '
+        BEGIN { n = split(gone, g, " "); for (i = 1; i <= n; i++) gsub(/-/, "[-_]", g[i]) }
+        function one(t,   c, i, p, a) { c = ""; if (match(t, /(^|[ \t])#/)) { c = substr(t, RSTART); t = substr(t, 1, RSTART - 1) }
+            for (i = 1; i <= n; i++) { a = ""; while (match(t, "(^|[(=\"" sq " \t])" g[i] "([)\"" sq " \t]|$)")) {
+                    p = RSTART + RLENGTH - 1; if (substr(t, p, 1) !~ /[)"'"'"' \t]/) p++
+                    a = a substr(t, 1, p - 1) "?"; t = substr(t, p) }
+                t = a t }
+            return t c }
+        /^[ \t]*MODULES\+?=/ { inside = 1; many = ($0 ~ /=[ \t]*\(/) }
+        inside { b = $0; sub(/(^|[ \t])#.*/, "", b); print one($0); if (!many || b ~ /\)/) inside = 0; next }
+        { print }'
+}
+boot_modules_files() {   # the settings that get it
+    local f m; m="$(boot_modules_missing | tr _ - | awk -v g=" $BOOT_GONE " 'index(g, " " $2 " ")')"; [ -n "$m" ] || return 0
+    boot_hook_configs | awk '!seen[$0]++' | while IFS= read -r f; do [ "$(boot_modules_text < "$f")" = "$(cat "$f")" ] || echo "$f"; done
+}
+boot_modules_ease() { local f n; while IFS= read -r f <&3; do n="$(boot_modules_text < "$f")"; [ -n "$n" ] || return 1
+    boot_keep_copy "$f" && printf '%s\n' "$n" | boot_write "$f" || return 1; done 3< <(boot_modules_files); }
 
 # the image made again. Its maker keeps the old one when it can't
 boot_rebuild() {   # MAKER
