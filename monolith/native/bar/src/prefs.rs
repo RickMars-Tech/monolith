@@ -4357,7 +4357,9 @@ fn paint_once(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progre
                 let tile = lerp(alpha(highest, hk), accent, ck);
                 if tile.alpha() > 0.003 { Painter::pill(&mut pm, (lx + 22.0 - ts / 2.0) * s, (y + 22.0 - ts / 2.0) * s, ts * s, ts * s, 8.0 * sc * s, tile); }
                 glyph_f(p, &mut pm, cat.icon, lx + 22.0, y + 22.0, 19.0 * sc, lerp(text, on_accent, ck), s, cur);
-                p.text_k(&mut pm, cat.title, (lx + 48.0) * s, (y + 22.0) * s, 13.0 * s, text, if cur { 5 } else { 0 });
+                let cat_room = (lw - 74.0) * s;
+                let ct = p.fit(cat.title, 13.0 * s, if cur { 5 } else { 0 }, cat_room);
+                crate::i18n::as_it_is(|| { p.text_k(&mut pm, &ct, (lx + 48.0) * s, (y + 22.0) * s, 13.0 * s, text, if cur { 5 } else { 0 }); });
                 if many {
                     let rot = st.motion.to(id("catr", ci), if cur { 0.0 } else { -90.0 }, 380.0, OUT_CUBIC);
                     glyph_turn(p, &mut pm, "expand_more", lx + lw - 19.0, y + 22.0, 18.0, sub, s, false, rot, 1.0);
@@ -4389,7 +4391,9 @@ fn paint_once(p: &mut Painter, canvas: &mut [u8], w: u32, h: u32, s: f32, progre
                         if seen_y(ty, 34.0) && ty < y_tabs + room {
                             let hk = st.motion.to(id("tabh", ci * 64 + ti), (!on && st.hover == Some(Hit::Tab(t.0))) as u8 as f32, 160.0, OUT_CUBIC);
                             if hk > 0.003 { Painter::pill(&mut pm, (lx + 30.0) * s, ty * s, (lw - 30.0) * s, 34.0 * s, 10.0 * s, alpha(high, 0.7 * hk)); }
-                            p.text_k(&mut pm, t.1, (lx + 42.0 + 3.0 * hk) * s, (ty + 17.0) * s, 12.0 * s, if on { text } else { sub }, if on { 5 } else { 0 });
+                            let room_w = (lw - 56.0) * s;
+                            let tl = p.fit(t.1, 12.0 * s, if on { 5 } else { 0 }, room_w);
+                            crate::i18n::as_it_is(|| { p.text_k(&mut pm, &tl, (lx + 42.0 + 3.0 * hk) * s, (ty + 17.0) * s, 12.0 * s, if on { text } else { sub }, if on { 5 } else { 0 }); });
                             if k > 0.6 { hits.push((lx + 30.0, ty, lw - 30.0, 34.0, Hit::Tab(t.0))); }
                         }
                     }
